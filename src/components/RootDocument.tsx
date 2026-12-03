@@ -1,4 +1,5 @@
 import '@/app/globals.css'
+import { headers } from 'next/headers'
 import { Toaster } from '@/components/ui/toaster'
 import { PWAInstaller } from '@/components/PWAInstaller'
 import { CookieConsent } from '@/components/CookieConsent'
@@ -15,15 +16,19 @@ const SKIP_LINK: Record<Locale, string> = {
 
 /**
  * Documento compartilhado pelos dois root layouts ((pt) e (en)):
- * garante <html lang> correto no SSR por idioma sem middleware.
+ * garante <html lang> correto no SSR por idioma.
+ *
+ * Ler os headers torna a renderização dinâmica: necessário para que o Next
+ * aplique o nonce da CSP (gerado em src/proxy.ts) a cada resposta.
  */
-export function RootDocument({
+export async function RootDocument({
   locale,
   children,
 }: {
   locale: Locale
   children: React.ReactNode
 }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
     <html lang={LOCALE_HTML_LANG[locale]} suppressHydrationWarning>
       {/* eslint-disable-next-line @next/next/no-head-element -- este é o
@@ -42,8 +47,8 @@ export function RootDocument({
           href="/LC - Logos/Lumen Connection white fonte.webp"
           fetchPriority="low"
         />
-        <JsonLd data={professionalServiceLd()} />
-        <JsonLd data={websiteLd(locale)} />
+        <JsonLd data={professionalServiceLd()} nonce={nonce} />
+        <JsonLd data={websiteLd(locale)} nonce={nonce} />
       </head>
       <body
         className={`${geistSans.variable} antialiased bg-background text-foreground`}

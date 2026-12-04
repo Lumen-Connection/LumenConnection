@@ -8,7 +8,7 @@ import { JsonLd, breadcrumbLd } from '@/lib/seo/jsonld'
 export const metadata: Metadata = {
   title: 'Game Mods',
   description:
-    'Lumen Connection game mods: open-source maps, game modes and experiments, like Crashsite for Escape from Tarkov (SPT).',
+    'Lumen Connection game mods: a Brazilian Portuguese translation of Final Fantasy VII (Steam), Crashsite for Escape from Tarkov (SPT) and other open-source projects.',
   alternates: {
     canonical: '/en/mods',
     languages: {

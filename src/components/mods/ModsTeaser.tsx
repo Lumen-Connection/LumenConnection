@@ -11,13 +11,13 @@ const COPY = {
   pt: {
     eyebrow: 'Mods de Jogos',
     title: 'Também fazemos mods.',
-    body: 'Mapas, modos de jogo e experimentos de código aberto. O primeiro é o Crashsite, uma raid hardcore de sobrevivência para Escape from Tarkov (SPT).',
+    body: 'Mapas, modos de jogo, traduções e experimentos de código aberto. O mais novo é a tradução completa do Final Fantasy VII da Steam para o português do Brasil.',
     cta: 'Ver mods',
   },
   en: {
     eyebrow: 'Game Mods',
     title: 'We make mods too.',
-    body: 'Open-source maps, game modes and experiments. The first one is Crashsite, a hardcore survival raid for Escape from Tarkov (SPT).',
+    body: 'Open-source maps, game modes, translations and experiments. The newest is a full Brazilian Portuguese translation of Final Fantasy VII on Steam.',
     cta: 'See mods',
   },
 } as const

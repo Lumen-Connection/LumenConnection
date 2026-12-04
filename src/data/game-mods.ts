@@ -13,6 +13,11 @@ export type GameMod = {
   image: string
   features: { pt: string[]; en: string[] }
   requirements: { pt: string[]; en: string[] }
+  /** Título da lista de destaques; o padrão fala de "raid" (Crashsite). */
+  featuresTitle?: { pt: string; en: string }
+  /** Download direto (ex.: asset da release); vira o botão principal. */
+  downloadUrl?: string
+  downloadSize?: string
   version?: string
   license?: string
   stack?: string
@@ -21,6 +26,57 @@ export type GameMod = {
 }
 
 export const gameMods: GameMod[] = [
+  {
+    id: 'ff7-traducao-ptbr',
+    title: 'Tradução PT-BR',
+    game: 'Final Fantasy VII',
+    platform: 'Steam',
+    description:
+      'Tradução completa do Final Fantasy VII da Steam para o português do Brasil: diálogos, menus, itens, batalhas e mapa-múndi. O pacote não traz arquivos do jogo: o instalador aplica um patch de cerca de 1 MB nos arquivos originais da sua instalação.',
+    description_en:
+      'A full Brazilian Portuguese translation of Final Fantasy VII on Steam: dialogue, menus, items, battles and the world map. The package ships no game files: the installer applies a patch of about 1 MB to the original files of your own install.',
+    image: '/images/mods/ff7-traducao-ptbr.webp',
+    featuresTitle: { pt: 'O que está traduzido', en: 'What is translated' },
+    features: {
+      pt: [
+        '12.431 falas em todos os cenários: cidades, história, tutoriais e menus de escolha.',
+        'Menus do jogo: Itens, Magia, Matéria, Equipar, Status, Config. e Salvar.',
+        'Nomes e descrições de itens, magias, matérias, armas e acessórios.',
+        'Batalha: nomes de inimigos, ataques e mensagens.',
+        'Todas as mensagens do mapa-múndi.',
+        'Nomes de personagens e lugares mantidos: Cloud, Tifa, Midgar, Junon…',
+      ],
+      en: [
+        '12,431 lines across every scene: towns, story, tutorials and choice menus.',
+        'Game menus: Items, Magic, Materia, Equip, Status, Config and Save.',
+        'Names and descriptions of items, spells, materia, weapons and accessories.',
+        'Battle: enemy names, attacks and messages.',
+        'Every world map message.',
+        'Character and place names kept as-is: Cloud, Tifa, Midgar, Junon…',
+      ],
+    },
+    requirements: {
+      pt: [
+        'Final Fantasy VII da Steam instalado, com os arquivos originais.',
+        'Feche o jogo, extraia o .zip e dê dois cliques em INSTALAR.bat: ele acha o jogo pela Steam e guarda um backup dos originais.',
+        'No launcher do jogo, deixe o idioma em ENGLISH: o texto em inglês foi substituído pelo português.',
+        'Para voltar ao inglês, rode DESINSTALAR.bat ou use "Verificar integridade dos arquivos" na Steam.',
+      ],
+      en: [
+        'Final Fantasy VII on Steam installed, with the original files.',
+        'Close the game, extract the .zip and double-click INSTALAR.bat: it finds the game through Steam and backs up the originals.',
+        'In the game launcher, keep the language set to ENGLISH: the English text was replaced with Portuguese.',
+        'To go back to English, run DESINSTALAR.bat or use "Verify integrity of game files" on Steam.',
+      ],
+    },
+    version: '1.0.0',
+    stack: 'C# · PowerShell · Python',
+    downloadUrl:
+      'https://github.com/LFNG15/FF7-Traducao-PTBR/releases/download/v1.0.0/FF7_Traducao_PTBR_v1.0.zip',
+    downloadSize: '1 MB',
+    repoUrl: 'https://github.com/LFNG15/FF7-Traducao-PTBR',
+    repoLabel: 'LFNG15/FF7-Traducao-PTBR',
+  },
   {
     id: 'crashsite',
     title: 'Crashsite',

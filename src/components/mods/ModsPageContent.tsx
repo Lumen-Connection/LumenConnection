@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { ArrowLeft, Check, Github, LayoutGrid, ShieldAlert } from 'lucide-react'
+import { ArrowLeft, Check, Download, Github, LayoutGrid, ShieldAlert } from 'lucide-react'
 import { CornerBrackets, SectionLabel } from '@/components/ui/corner-brackets'
 import { gameMods, type GameMod } from '@/data/game-mods'
 import { homePath } from '@/data/service-links'
@@ -11,7 +11,7 @@ const COPY = {
     eyebrow: 'Lumen Connection',
     title: 'Mods de Jogos',
     intro:
-      'Mapas, modos de jogo e experimentos que expandem os jogos que a gente joga. Código aberto, com instruções de instalação e o repositório de cada mod.',
+      'Mapas, modos de jogo, traduções e experimentos que expandem os jogos que a gente joga. Código aberto, com instruções de instalação e o repositório de cada mod.',
     back: 'Voltar para a home',
     featured: 'Mod em destaque',
     features: 'O que muda na raid',
@@ -21,16 +21,17 @@ const COPY = {
     platform: 'Plataforma',
     stack: 'Feito com',
     repo: 'Ver no GitHub',
+    download: 'Baixar',
     noticeTitle: 'Mods não oficiais',
     noticeBody:
-      'Os mods desta página são projetos de fãs, sem afiliação com os estúdios dos jogos. Instale por sua conta e risco e sempre faça backup do seu perfil antes.',
+      'Os mods desta página são projetos de fãs, sem afiliação com os estúdios dos jogos. Instale por sua conta e risco e sempre faça backup dos seus saves e do seu perfil antes.',
     allProjects: 'Ver projetos publicados',
   },
   en: {
     eyebrow: 'Lumen Connection',
     title: 'Game Mods',
     intro:
-      'Maps, game modes and experiments that expand the games we play. Open source, with install instructions and the repository for every mod.',
+      'Maps, game modes, translations and experiments that expand the games we play. Open source, with install instructions and the repository for every mod.',
     back: 'Back to home',
     featured: 'Featured mod',
     features: 'What changes in the raid',
@@ -40,9 +41,10 @@ const COPY = {
     platform: 'Platform',
     stack: 'Built with',
     repo: 'View on GitHub',
+    download: 'Download',
     noticeTitle: 'Unofficial mods',
     noticeBody:
-      'The mods on this page are fan projects, not affiliated with the games’ studios. Install at your own risk and always back up your profile first.',
+      'The mods on this page are fan projects, not affiliated with the games’ studios. Install at your own risk and always back up your saves and profile first.',
     allProjects: 'See published projects',
   },
 } as const
@@ -91,7 +93,7 @@ function ModCard({ mod, locale, copy }: { mod: GameMod; locale: Locale; copy: Co
         <div className="mt-10 grid md:grid-cols-2 gap-10">
           <section>
             <SectionLabel color="#f97316" className="mb-4">
-              {copy.features}
+              {mod.featuresTitle?.[locale] ?? copy.features}
             </SectionLabel>
             <ul className="space-y-3">
               {mod.features[locale].map((feature) => (
@@ -117,18 +119,40 @@ function ModCard({ mod, locale, copy }: { mod: GameMod; locale: Locale; copy: Co
           </section>
         </div>
 
-        <a
-          href={mod.repoUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-10 inline-flex items-center gap-2.5 px-6 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase text-black bg-orange-500 hover:bg-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <Github aria-hidden="true" className="w-4 h-4" />
-          {copy.repo}
-          <span className="hidden sm:inline font-mono normal-case tracking-normal text-black/60">
-            {mod.repoLabel}
-          </span>
-        </a>
+        <div className="mt-10 flex flex-wrap gap-4">
+          {mod.downloadUrl && (
+            <a
+              href={mod.downloadUrl}
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase text-black bg-orange-500 hover:bg-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Download aria-hidden="true" className="w-4 h-4" />
+              {copy.download}
+              {mod.downloadSize && (
+                <span className="font-mono normal-case tracking-normal text-black/60">
+                  .zip · {mod.downloadSize}
+                </span>
+              )}
+            </a>
+          )}
+          <a
+            href={mod.repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={
+              mod.downloadUrl
+                ? 'inline-flex items-center gap-2.5 px-6 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase text-white border border-white/25 hover:border-white/60 hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400'
+                : 'inline-flex items-center gap-2.5 px-6 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase text-black bg-orange-500 hover:bg-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+            }
+          >
+            <Github aria-hidden="true" className="w-4 h-4" />
+            {copy.repo}
+            <span
+              className={`hidden sm:inline font-mono normal-case tracking-normal ${mod.downloadUrl ? 'text-white/50' : 'text-black/60'}`}
+            >
+              {mod.repoLabel}
+            </span>
+          </a>
+        </div>
       </div>
     </article>
   )

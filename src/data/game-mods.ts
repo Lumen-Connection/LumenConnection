@@ -35,7 +35,7 @@ export const gameMods: GameMod[] = [
       'Tradução completa do Final Fantasy VII da Steam para o português do Brasil: diálogos, menus, itens, batalhas e mapa-múndi. O pacote não traz arquivos do jogo: o instalador aplica um patch de cerca de 1 MB nos arquivos originais da sua instalação.',
     description_en:
       'A full Brazilian Portuguese translation of Final Fantasy VII on Steam: dialogue, menus, items, battles and the world map. The package ships no game files: the installer applies a patch of about 1 MB to the original files of your own install.',
-    image: '/images/mods/ff7-traducao-ptbr.webp',
+    image: '/images/mods/ff7-traducao-ptbr-steam.webp',
     featuresTitle: { pt: 'O que está traduzido', en: 'What is translated' },
     features: {
       pt: [

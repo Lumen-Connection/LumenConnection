@@ -11,13 +11,13 @@ const COPY = {
   pt: {
     eyebrow: 'Mods de Jogos',
     title: 'Também fazemos mods.',
-    body: 'Mapas, modos de jogo, traduções e experimentos de código aberto. O mais novo é a tradução completa do Final Fantasy VII da Steam para o português do Brasil.',
+    body: 'Mapas, modos de jogo, traduções e experimentos de código aberto. O mais novo é a Final Fantasy VII: Lumen Edition, um pack de um clique com tradução PT-BR e gráficos em HD.',
     cta: 'Ver mods',
   },
   en: {
     eyebrow: 'Game Mods',
     title: 'We make mods too.',
-    body: 'Open-source maps, game modes, translations and experiments. The newest is a full Brazilian Portuguese translation of Final Fantasy VII on Steam.',
+    body: 'Open-source maps, game modes, translations and experiments. The newest is Final Fantasy VII: Lumen Edition, a one-click pack with a Brazilian Portuguese translation and HD graphics.',
     cta: 'See mods',
   },
 } as const

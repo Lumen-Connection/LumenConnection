@@ -153,6 +153,9 @@ function ModCard({ mod, locale, copy }: { mod: GameMod; locale: Locale; copy: Co
             </span>
           </a>
         </div>
+        {mod.downloadNote && (
+          <p className="mt-3 text-xs text-white/50 leading-relaxed">{mod.downloadNote[locale]}</p>
+        )}
       </div>
     </article>
   )

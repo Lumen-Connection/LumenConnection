@@ -128,10 +128,10 @@ export const gameMods: GameMod[] = [
         'To go back to English, run DESINSTALAR.bat or use "Verify integrity of game files" on Steam.',
       ],
     },
-    version: '1.0.0',
+    version: '1.0.1',
     stack: 'C# · PowerShell · Python',
     downloadUrl:
-      'https://github.com/LFNG15/FF7-Traducao-PTBR/releases/download/v1.0.0/FF7_Traducao_PTBR_v1.0.zip',
+      'https://github.com/LFNG15/FF7-Traducao-PTBR/releases/download/v1.0.1/FF7_Traducao_PTBR_v1.0.1.zip',
     downloadSize: '1 MB',
     repoUrl: 'https://github.com/LFNG15/FF7-Traducao-PTBR',
     repoLabel: 'LFNG15/FF7-Traducao-PTBR',

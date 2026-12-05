@@ -62,25 +62,25 @@ export const gameMods: GameMod[] = [
     requirements: {
       pt: [
         'Final Fantasy VII da Steam (relançamento 2026) instalado, com os arquivos originais.',
-        'Cerca de 13 GB livres: o instalador baixa 10,5 GB de conteúdo HD das partes da release e confere cada uma por SHA-256.',
+        'Cerca de 13 GB livres: o instalador baixa 10,7 GB de conteúdo HD das partes da release e confere cada uma por SHA-256.',
         'Feche o jogo, extraia o .zip e dê dois cliques em INSTALAR.bat. Jogue pelo atalho "FINAL FANTASY VII Lumen Edition".',
         'Para remover, rode DESINSTALAR.bat.',
       ],
       en: [
         'Final Fantasy VII on Steam (2026 re-release) installed, with the original files.',
-        'About 13 GB free: the installer downloads 10.5 GB of HD content from the release parts and checks each one with SHA-256.',
+        'About 13 GB free: the installer downloads 10.7 GB of HD content from the release parts and checks each one with SHA-256.',
         'Close the game, extract the .zip and double-click INSTALAR.bat. Play from the "FINAL FANTASY VII Lumen Edition" shortcut.',
         'To remove it, run DESINSTALAR.bat.',
       ],
     },
-    version: '0.1.0',
+    version: '0.1.1',
     stack: 'PowerShell · Python · FFNx · Real-ESRGAN',
     downloadUrl:
-      'https://github.com/LFNG15/FF7-Lumen-Edition/releases/download/v0.1.0/FF7_Lumen_Edition_v0.1.0.zip',
+      'https://github.com/LFNG15/FF7-Lumen-Edition/releases/download/v0.1.1/FF7_Lumen_Edition_v0.1.1.zip',
     downloadSize: '28 MB',
     downloadNote: {
-      pt: '+ 10,5 GB baixados pelo instalador. Projeto de fãs, gratuito, sem afiliação com a Square Enix: o conteúdo HD é derivado dos arquivos do jogo e só funciona sobre uma cópia original.',
-      en: '+ 10.5 GB fetched by the installer. A free fan project, not affiliated with Square Enix: the HD content is derived from the game files and only works on top of an original copy.',
+      pt: '+ 10,7 GB baixados pelo instalador. Projeto de fãs, gratuito, sem afiliação com a Square Enix: o conteúdo HD é derivado dos arquivos do jogo e só funciona sobre uma cópia original.',
+      en: '+ 10.7 GB fetched by the installer. A free fan project, not affiliated with Square Enix: the HD content is derived from the game files and only works on top of an original copy.',
     },
     repoUrl: 'https://github.com/LFNG15/FF7-Lumen-Edition',
     repoLabel: 'LFNG15/FF7-Lumen-Edition',

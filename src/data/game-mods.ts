@@ -18,6 +18,8 @@ export type GameMod = {
   /** Download direto (ex.: asset da release); vira o botão principal. */
   downloadUrl?: string
   downloadSize?: string
+  /** Aviso curto abaixo do botão (ex.: conteúdo extra baixado pelo instalador). */
+  downloadNote?: { pt: string; en: string }
   version?: string
   license?: string
   stack?: string
@@ -26,6 +28,63 @@ export type GameMod = {
 }
 
 export const gameMods: GameMod[] = [
+  {
+    id: 'ff7-lumen-edition',
+    title: 'Final Fantasy VII: Lumen Edition',
+    game: 'Final Fantasy VII',
+    platform: 'Steam',
+    description:
+      'Pack de um clique para o Final Fantasy VII da Steam, uma alternativa ao 7th Heaven com a praticidade em primeiro lugar: um instalador só aplica a tradução PT-BR, o motor gráfico FFNx, uma fonte nova com acentos, cenários e texturas em HD e os 101 vídeos em HD. O botão Jogar da Steam continua abrindo o jogo original; a Lumen Edition abre por um atalho próprio.',
+    description_en:
+      "A one-click pack for Final Fantasy VII on Steam, an alternative to 7th Heaven that puts convenience first: a single installer applies the Brazilian Portuguese translation, the FFNx engine, a new font with accents, HD backgrounds and textures and all 101 videos in HD. Steam's Play button still opens the original game; the Lumen Edition starts from its own shortcut.",
+    image: '/images/mods/ff7-lumen-edition.webp',
+    featuresTitle: { pt: 'O que vem no pack', en: 'What is in the pack' },
+    features: {
+      pt: [
+        'Tradução PT-BR completa, a mesma do mod de tradução.',
+        'FFNx 1.25.2: widescreen e 60 FPS opcionais, janela ou tela cheia.',
+        'Fonte nova com todos os acentos do português.',
+        'Cenários e texturas ampliados em 4x com Real-ESRGAN.',
+        '101 vídeos ampliados em 2x, conferidos quadro a quadro.',
+        'Opcional: personagens 3D do NiNoStyle, baixados à parte no Nexus.',
+        'Desinstalador que devolve tudo como era e mantém os saves.',
+      ],
+      en: [
+        'The full Brazilian Portuguese translation, the same as the translation mod.',
+        'FFNx 1.25.2: optional widescreen and 60 FPS, windowed or fullscreen.',
+        'A new font with every Portuguese accent.',
+        'Backgrounds and textures upscaled 4x with Real-ESRGAN.',
+        'All 101 videos upscaled 2x, checked frame by frame.',
+        'Optional: NiNoStyle 3D characters, downloaded separately from Nexus.',
+        'An uninstaller that puts everything back and keeps your saves.',
+      ],
+    },
+    requirements: {
+      pt: [
+        'Final Fantasy VII da Steam (relançamento 2026) instalado, com os arquivos originais.',
+        'Cerca de 13 GB livres: o instalador baixa 10,5 GB de conteúdo HD das partes da release e confere cada uma por SHA-256.',
+        'Feche o jogo, extraia o .zip e dê dois cliques em INSTALAR.bat. Jogue pelo atalho "FINAL FANTASY VII Lumen Edition".',
+        'Para remover, rode DESINSTALAR.bat.',
+      ],
+      en: [
+        'Final Fantasy VII on Steam (2026 re-release) installed, with the original files.',
+        'About 13 GB free: the installer downloads 10.5 GB of HD content from the release parts and checks each one with SHA-256.',
+        'Close the game, extract the .zip and double-click INSTALAR.bat. Play from the "FINAL FANTASY VII Lumen Edition" shortcut.',
+        'To remove it, run DESINSTALAR.bat.',
+      ],
+    },
+    version: '0.1.0',
+    stack: 'PowerShell · Python · FFNx · Real-ESRGAN',
+    downloadUrl:
+      'https://github.com/LFNG15/FF7-Lumen-Edition/releases/download/v0.1.0/FF7_Lumen_Edition_v0.1.0.zip',
+    downloadSize: '28 MB',
+    downloadNote: {
+      pt: '+ 10,5 GB baixados pelo instalador. Projeto de fãs, gratuito, sem afiliação com a Square Enix: o conteúdo HD é derivado dos arquivos do jogo e só funciona sobre uma cópia original.',
+      en: '+ 10.5 GB fetched by the installer. A free fan project, not affiliated with Square Enix: the HD content is derived from the game files and only works on top of an original copy.',
+    },
+    repoUrl: 'https://github.com/LFNG15/FF7-Lumen-Edition',
+    repoLabel: 'LFNG15/FF7-Lumen-Edition',
+  },
   {
     id: 'ff7-traducao-ptbr',
     title: 'Tradução PT-BR',

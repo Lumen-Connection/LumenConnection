@@ -454,6 +454,46 @@ export const projects: Project[] = [
           },
         ],
       },
+      {
+        id: 7,
+        title: 'Altlab — Identidade Visual',
+        title_en: 'Altlab — Visual Identity',
+        description:
+          'Kit de marca da Altlab, curadoria de moda alternativa para qualquer corpo e gênero. Logotipo ALTL∀B desenhado à mão, com o A invertido como monograma, paleta preto e osso, algarismos próprios para os preços, área de proteção, usos incorretos, templates de post e destaques para as redes.',
+        description_en:
+          'Brand kit for Altlab, an alternative fashion curation for every body and gender. A hand-drawn ALTL∀B wordmark with the inverted A as its monogram, a black-and-bone palette, custom numerals for prices, clear space, misuse rules, post templates and social highlights.',
+        image: '/images/projects/branding/Altlab/altlab-capa.webp',
+        gallery: [
+          '/images/projects/branding/Altlab/altlab-capa.webp',
+          '/images/projects/branding/Altlab/altlab-construcao.webp',
+          '/images/projects/branding/Altlab/altlab-paleta.webp',
+          '/images/projects/branding/Altlab/altlab-algarismos.webp',
+          '/images/projects/branding/Altlab/altlab-protecao.webp',
+          '/images/projects/branding/Altlab/altlab-usos-incorretos.webp',
+          '/images/projects/branding/Altlab/altlab-templates.webp',
+          '/images/projects/branding/Altlab/altlab-redes.webp',
+        ],
+        subcategory: 'Branding',
+        subcategory_en: 'Branding',
+      },
+      {
+        id: 8,
+        title: 'Achadinho — Identidade Visual',
+        title_en: 'Achadinho — Visual Identity',
+        description:
+          'Marca de um grupo de ofertas no WhatsApp: etiqueta com "a!" como símbolo, nome em Fraunces itálico, paleta coral, vinho, pêssego e creme, e o modelo da imagem de oferta, preenchido automaticamente com foto, preço e desconto.',
+        description_en:
+          'Brand for a WhatsApp deals group: a price tag with "a!" as its symbol, the name set in Fraunces italic, a coral, wine, peach and cream palette, and the deal image template, filled in automatically with photo, price and discount.',
+        image: '/images/projects/branding/Achadinho/achadinho-capa.webp',
+        gallery: [
+          '/images/projects/branding/Achadinho/achadinho-capa.webp',
+          '/images/projects/branding/Achadinho/achadinho-avatar.webp',
+          '/images/projects/branding/Achadinho/achadinho-cores-tipografia.webp',
+          '/images/projects/branding/Achadinho/achadinho-modelo-oferta.webp',
+        ],
+        subcategory: 'Branding',
+        subcategory_en: 'Branding',
+      },
     ],
   },
   {

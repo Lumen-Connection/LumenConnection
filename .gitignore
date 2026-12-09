@@ -50,3 +50,7 @@ server.log
 # Skills directory
 /skills/public/segundoedit.gif
 public/segundoedit.gif
+
+# Arquitetura 3D: renders, .blend e caches gerados pelo Blender
+tools/arquitetura-3d/out/
+__pycache__/

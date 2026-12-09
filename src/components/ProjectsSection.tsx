@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic'
 import { hasMedia, isVideoSource } from '@/lib/media'
 import { LazyVideo } from '@/components/media/LazyVideo'
 import { ModsTeaser } from '@/components/mods/ModsTeaser'
+import { ArchitectureTeaser } from '@/components/arquitetura/ArchitectureTeaser'
 import { sanitizeUrl } from '@/lib/url'
 
 const DesktopOnlyModal = dynamic(
@@ -679,6 +680,7 @@ export function ProjectsSection({ pendingCategory, viewAllTrigger }: { pendingCa
                     )}
                   </m.div>
                 </AnimatePresence>
+                {activeCategory === 'Modelagem 3D' && <ArchitectureTeaser />}
               </m.div>
             ) : (
               <m.div

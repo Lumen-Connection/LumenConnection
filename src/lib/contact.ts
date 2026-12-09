@@ -16,8 +16,10 @@ export function buildProjectInterestMessage(category: string): string {
   return `Olá, estou interessado(a) em Projeto do ${safe}`
 }
 
-export function buildMailtoUrl(subject?: string): string {
+export function buildMailtoUrl(subject?: string, body?: string): string {
   const base = `mailto:${CONTACT.email}`
-  if (!subject || subject.trim().length === 0) return base
-  return `${base}?subject=${encodeURIComponent(subject)}`
+  const params: string[] = []
+  if (subject && subject.trim().length > 0) params.push(`subject=${encodeURIComponent(subject)}`)
+  if (body && body.trim().length > 0) params.push(`body=${encodeURIComponent(body)}`)
+  return params.length ? `${base}?${params.join('&')}` : base
 }

@@ -730,7 +730,11 @@ def variant(name, suffix, lod=None, collection_name=None):
 
 def place(name, x, y, z=0.0, rot=0.0, scale=1.0, lod=None, collection='VEG', collection_name=None, var=None):
     """Instancia um modelo (empty que instancia a coleção). `var` escolhe
-    uma variante (ver variant())."""
+    uma variante (ver variant()).
+
+    Os modelos do Poly Haven têm a frente em -Y: com `rot` a frente aponta
+    para (sin rot, -cos rot). Para virar para o ângulo θ, use rot = θ + 90°
+    (rot=0 olha para -Y, rot=π para +Y, rot=π/2 para +X, rot=-π/2 para -X)."""
     c = variant(name, var, lod, collection_name) if var else asset(name, lod, collection_name)
     ob = bpy.data.objects.new(f'{name}_inst', None)
     ob.instance_type = 'COLLECTION'

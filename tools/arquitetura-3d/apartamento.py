@@ -100,17 +100,18 @@ def build(M):
 
     # ---------------- Estar e jantar ----------------
     mb.rug('Tapete_estar', -3.5, -1.8, 2.6, 2.0, M)
-    mb.sofa('Sofa', -2.35, -1.8, 2.3, M, rot=math.pi / 2)
-    place('throw_pillows_01', -2.3, -2.4, 0.46, rot=math.pi / 2 + 0.3, collection='VEG')
+    # sofá e poltrona de frente para o painel da TV (em -X)
+    mb.sofa('Sofa', -2.35, -1.8, 2.3, M, rot=-math.pi / 2)
+    place('throw_pillows_01', -2.4, -1.2, 0.46, rot=-math.pi / 2 + 0.3, collection='VEG')
     mb.coffee_table('Mesa_centro', -3.55, -1.8, M, 0.42)
     mb.tv_wall('Painel_TV', -5.08, -1.8, 2.3, M, rot=math.pi / 2)
-    place('mid_century_lounge_chair', -4.1, -3.15, 0, rot=math.radians(-35), collection='VEG')
+    place('mid_century_lounge_chair', -3.7, -3.05, 0, rot=math.radians(-135), collection='VEG')
     place('pachira_aquatica_01', -4.75, -0.25, 0, rot=0.4, scale=0.9, collection='VEG', var='b')
     place('potted_plant_04', -0.5, 0.12, 0.8, rot=0.4, collection='VEG')
     mb.dining_table('Mesa_jantar', 0.1, -1.6, 1.6, 0.9, M)
     for dx in (-0.4, 0.4):
-        place('dining_chair_02', dx + 0.1, -2.25, 0, rot=0, collection='VEG')
-        place('dining_chair_02', dx + 0.1, -0.95, 0, rot=math.pi, collection='VEG')
+        place('dining_chair_02', dx + 0.1, -2.25, 0, rot=math.pi, collection='VEG')
+        place('dining_chair_02', dx + 0.1, -0.95, 0, rot=0, collection='VEG')
     place('modern_ceiling_lamp_01', 0.1, -1.6, H - 0.95, collection='VEG')
     mb.curtain('Cortina_sala', -4.6, -3.68, 1.1, H - 0.08, M, folds=9)
     mb.curtain('Cortina_sala_b', 0.95, -3.68, 0.9, H - 0.08, M, folds=8)
@@ -123,7 +124,7 @@ def build(M):
     box('Ilha', 1.8, 0.8, 0.88, 2.7, -2.0, 0, M['laca_cozinha'], 0.006)
     box('Ilha_tampo', 1.95, 0.95, 0.03, 2.7, -2.0, 0.88, M['bancada'], 0.003)
     for dx in (2.2, 3.2):
-        place('bar_chair_round_01', dx, -1.3, 0, rot=math.pi, collection='VEG')
+        place('bar_chair_round_01', dx, -1.3, 0, rot=0, collection='VEG')  # de frente para a ilha (-Y)
     for dx in (2.3, 3.1):
         place('modern_ceiling_lamp_01', dx, -2.0, H - 0.85, scale=0.7, collection='VEG')
     place('calathea_orbifolia_01', 1.95, 0.05, 0, collection='VEG', var='b')
@@ -163,8 +164,8 @@ def build(M):
     box('Churrasqueira_coifa', 0.7, 0.5, 0.5, 1.05, -4.05, 1.95, M['inox'], 0.008)
     mb.dining_table('Mesa_varanda', -2.7, -4.72, 1.2, 0.8, M)
     for dx in (-0.3, 0.3):
-        place('dining_chair_02', -2.7 + dx, -5.27, 0, rot=0, scale=0.95, collection='VEG')
-        place('dining_chair_02', -2.7 + dx, -4.17, 0, rot=math.pi, scale=0.95, collection='VEG')
+        place('dining_chair_02', -2.7 + dx, -5.27, 0, rot=math.pi, scale=0.95, collection='VEG')
+        place('dining_chair_02', -2.7 + dx, -4.17, 0, rot=0, scale=0.95, collection='VEG')
     place('pachira_aquatica_01', -4.75, -5.15, 0, rot=1.0, scale=0.85, collection='VEG', var='c')
     place('calathea_orbifolia_01', 1.15, -5.25, 0, rot=0.6, scale=1.3, collection='VEG', var='a')
 

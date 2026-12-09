@@ -241,12 +241,9 @@ def leisure(M):
         cutter = box(f'{nm}_recorte', l, w, 1.0, px, PY, -0.5, None, 0)
         lib.cut(bpy.data.objects['Deck_piscina'], cutter)
     # espreguiçadeiras
+    # cabeceira em -Y, longe da borda: quem deita olha para a piscina
     for i in range(6):
-        x = -20.0 + i * 2.2
-        box(f'Espreg_base_{i}', 0.72, 1.95, 0.28, x, 1.9, 0.08, M['madeira'], 0.01)
-        mb.cushion(f'Espreg_almof_{i}', 0.66, 1.3, 0.07, x, 1.55, 0.36, M['lona'], 0.025, 0.0)
-        enc = mb.cushion(f'Espreg_encosto_{i}', 0.66, 0.7, 0.07, x, 2.55, 0.4, M['lona'], 0.025, 0.0)
-        enc.rotation_euler = (math.radians(-38), 0, 0)
+        mb.lounger(f'Espreg_{i}', -20.0 + i * 2.2, 1.9, 0.08, M, 'madeira', 'lona', head=-1)
     # espaço gourmet com pérgola
     for x, y in ((-19.4, -10.9), (-10.6, -10.9), (-19.4, -5.1), (-10.6, -5.1)):
         box(f'Pilar_pergola_{x}_{y}', 0.25, 0.25, 3.0, x, y, 0.06, M['aco'], 0.004)
@@ -260,8 +257,8 @@ def leisure(M):
     for x in (-17.0, -13.0):
         mb.dining_table(f'Mesa_gourmet_{x}', x, -7.6, 1.8, 0.9, M)
         for dx in (-0.5, 0.5):
-            place('dining_chair_02', x + dx, -8.25, 0.06, rot=0, collection='VEG')
-            place('dining_chair_02', x + dx, -6.95, 0.06, rot=math.pi, collection='VEG')
+            place('dining_chair_02', x + dx, -8.25, 0.06, rot=math.pi, collection='VEG')
+            place('dining_chair_02', x + dx, -6.95, 0.06, rot=0, collection='VEG')
     # playground
     for x, y in ((-8.0, -10.0), (-8.0, -8.0)):
         box(f'Balanco_poste_{y}', 0.12, 0.12, 2.4, x, y, 0.05, M['brinquedo'], 0.01)
@@ -274,8 +271,19 @@ def leisure(M):
     box('Torre_telhado', 1.8, 1.8, 0.1, -4.6, -10.4, 2.6, M['brinquedo'], 0.01)
     for x, y in ((-5.3, -11.1), (-3.9, -11.1), (-5.3, -9.7), (-3.9, -9.7)):
         box(f'Torre_pilar_{x}_{y}', 0.08, 0.08, 1.2, x, y, 1.45, M['madeira'], 0.003)
-    sl = box('Escorregador', 0.7, 2.6, 0.06, -4.6, -8.3, 0.75, M['brinquedo'], 0.01)
-    sl.rotation_euler = (math.radians(30), 0, 0)
+    # escorregador: sai da borda da plataforma (y -9.6, z 1.45) e desce
+    # para +Y até quase o chão; as caixas giram em torno do centro da base
+    top_z, foot_z, ls = 1.45, 0.1, 2.6
+    a = math.asin((top_z - foot_z) / ls)
+    cy, cz = -9.6 + ls / 2 * math.cos(a), (top_z + foot_z) / 2
+    for nm, w, dx, h in (('Escorregador', 0.7, 0.0, 0.06), ('Escorregador_borda_e', 0.05, -0.36, 0.2),
+                         ('Escorregador_borda_d', 0.05, 0.36, 0.2)):
+        box(nm, w, ls, h, -4.6 + dx, cy, cz, M['brinquedo'], 0.01).rotation_euler = (-a, 0, 0)
+    # escada de acesso do outro lado da torre
+    for dx in (-0.28, 0.28):
+        box(f'Torre_escada_lat_{dx}', 0.05, 0.05, 1.5, -4.6 + dx, -11.3, 0.05, M['madeira'], 0.003)
+    for k in range(5):
+        box(f'Torre_escada_degrau_{k}', 0.56, 0.05, 0.04, -4.6, -11.3, 0.3 + k * 0.28, M['madeira'], 0.003)
 
 
 def landscape(M):

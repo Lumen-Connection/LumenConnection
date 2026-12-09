@@ -102,6 +102,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   )
 
+  const archPt = `${SITE.url}/arquitetura-3d`
+  const archEn = `${SITE.url}/en/architecture-3d`
+  const archLanguages = {
+    'pt-BR': archPt,
+    'en-US': archEn,
+    'x-default': archPt,
+  }
+  entries.push(
+    {
+      url: archPt,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+      alternates: { languages: archLanguages },
+    },
+    {
+      url: archEn,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.6,
+      alternates: { languages: archLanguages },
+    },
+  )
+
   const cookiePt = `${SITE.url}/politica-de-cookies`
   const cookieEn = `${SITE.url}/en/cookie-policy`
   const cookieLanguages = {

@@ -90,11 +90,16 @@ export function modsPath(locale: Locale): string {
   return locale === 'en' ? '/en/mods' : '/mods'
 }
 
+export function architecturePath(locale: Locale): string {
+  return locale === 'en' ? '/en/architecture-3d' : '/arquitetura-3d'
+}
+
 /** Pares PT/EN de páginas avulsas (fora de /servicos). */
 const PAGE_PAIRS: { pt: string; en: string }[] = [
   { pt: '/politica-de-cookies', en: '/en/cookie-policy' },
   { pt: '/novosprojetos', en: '/en/upcoming-projects' },
   { pt: '/mods', en: '/en/mods' },
+  { pt: '/arquitetura-3d', en: '/en/architecture-3d' },
 ]
 
 /**

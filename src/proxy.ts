@@ -33,8 +33,10 @@ function buildCsp(nonce: string): string {
     'img-src': ["'self'", 'data:', 'blob:', 'https://i.ytimg.com', ...VLIBRAS],
     'font-src': ["'self'", 'data:', ...VLIBRAS],
     'media-src': ["'self'", 'blob:', 'data:', ...VLIBRAS],
+    // blob: para o GLTFLoader ler as texturas embutidas nos modelos 3D
     'connect-src': [
       "'self'",
+      'blob:',
       ...VLIBRAS,
       'https://www.youtube.com',
       ...(isDev ? ['ws:'] : []),

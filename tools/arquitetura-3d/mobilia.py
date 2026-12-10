@@ -65,6 +65,29 @@ def sofa(prefix, x, y, w, M, rot=0.0, mat='sofa', seats=3, depth=0.95):
     _group(prefix, parts, x, y, 0, rot)
 
 
+def lounger(prefix, x, y, z, M, base, pad, head=1, soft_pad=True):
+    """Espreguiçadeira de madeira com almofada. O encosto fica na ponta
+    `head` (+1 = +Y, -1 = -Y), articulado no fim do assento e subindo para
+    a cabeceira: quem deita olha para o lado oposto (ex.: a piscina)."""
+    h = 1 if head >= 0 else -1
+
+    def pad_part(name, sy, yy, zz):
+        if soft_pad:
+            return cushion(name, 0.66, sy, 0.07, x, yy, zz, M[pad], 0.025, 0.0)
+        return box(name, 0.66, sy, 0.07, x, yy, zz, M[pad], 0.025)
+
+    box(f'{prefix}_base', 0.72, 1.95, 0.28, x, y, z, M[base], 0.01)
+    top = z + 0.28
+    pad_part(f'{prefix}_almof', 1.3, y - h * 0.35, top)
+    # a caixa gira em torno do centro da base: posiciona o centro para a
+    # ponta de baixo encostar na articulação
+    a = math.radians(38)
+    hinge_y, hinge_z = y + h * 0.3, top + 0.05
+    enc = pad_part(f'{prefix}_encosto', 0.7, hinge_y + h * 0.35 * math.cos(a), hinge_z + 0.35 * math.sin(a))
+    enc.rotation_euler = (h * a, 0, 0)
+    return enc
+
+
 def rug(name, x, y, w, l, M, rot=0.0, mat='tapete'):
     ob = box(name, w, l, 0.012, x, y, 0.0, M[mat], 0.004, rot_z=rot)
     return ob

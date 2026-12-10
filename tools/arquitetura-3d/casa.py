@@ -14,6 +14,7 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
+import mobilia as mb  # noqa: E402
 from lib import box, cyl, place, plane, window  # noqa: E402
 
 
@@ -124,11 +125,12 @@ def build(M):
 
     # ---------------- Interior (visto pelo vidro) ----------------
     z0 = P + 0.01
-    place('sofa_03', -5.0, 0.6, z0, rot=math.pi, collection='VEG')
-    place('throw_pillows_01', -5.9, 0.75, z0 + 0.42, rot=math.pi + 0.2, collection='VEG')
-    place('modern_coffee_table_01', -5.0, 2.1, z0, collection='VEG')
-    place('modern_arm_chair_01', -6.9, 2.6, z0, rot=math.pi * 0.75, collection='VEG')
-    box('Tapete', 3.4, 2.6, 0.012, -5.0, 1.9, z0, M['linho'], 0)
+    # estar: sofá e poltrona de frente para o painel da TV (parede em -X)
+    place('sofa_03', -4.4, 1.2, z0, rot=-math.pi / 2, collection='VEG')
+    place('throw_pillows_01', -4.55, 0.3, z0 + 0.42, rot=-math.pi / 2 + 0.2, collection='VEG')
+    place('modern_coffee_table_01', -5.95, 1.2, z0, rot=math.pi / 2, collection='VEG')
+    place('modern_arm_chair_01', -5.4, 3.35, z0, rot=math.radians(-50), collection='VEG')
+    box('Tapete', 2.6, 3.4, 0.012, -5.7, 1.3, z0, M['linho'], 0)
     # jantar: mesa de carvalho e cadeiras
     box('Tapete_jantar', 3.6, 2.6, 0.01, 0, 1.6, z0, M['tapete'], 0)
     place('pachira_aquatica_01', 2.6, 4.3, z0, rot=1.3, scale=0.9, collection='VEG')
@@ -142,15 +144,15 @@ def build(M):
     for dx in (-1.0, 1.0):
         box(f'Mesa_pe_{dx}', 0.08, 0.8, 0.7, dx, 1.6, z0, M['aco'], 0.004)
     for dx in (-0.75, 0.0, 0.75):
-        place('dining_chair_02', dx, 2.45, z0, rot=math.pi, collection='VEG')
-        place('dining_chair_02', dx, 0.75, z0, rot=0, collection='VEG')
+        place('dining_chair_02', dx, 2.45, z0, rot=0, collection='VEG')
+        place('dining_chair_02', dx, 0.75, z0, rot=math.pi, collection='VEG')
     for dx in (-0.6, 0.6):
         place('modern_ceiling_lamp_01', dx, 1.6, T - 0.95, collection='VEG')
     # cozinha: ilha com tampo de mármore e armários ao fundo
     box('Ilha', 3.2, 1.0, 0.88, 4.2, 1.2, z0, M['nogueira'], 0.006)
     box('Ilha_tampo', 3.3, 1.1, 0.04, 4.2, 1.2, z0 + 0.88, M['marmore'], 0.004)
     for dx in (3.3, 4.2, 5.1):
-        place('bar_chair_round_01', dx, 2.0, z0, rot=math.pi, collection='VEG')
+        place('bar_chair_round_01', dx, 2.0, z0, rot=0, collection='VEG')  # de frente para a ilha (-Y)
     box('Armarios_baixos', 3.8, 0.62, 0.88, 6.0, 4.45, z0, M['laca'], 0.006)
     box('Bancada_fundo', 3.8, 0.64, 0.04, 6.0, 4.45, z0 + 0.88, M['marmore'], 0.004)
     box('Armarios_altos', 3.8, 0.38, 0.9, 6.0, 4.6, z0 + 1.75, M['laca'], 0.006)
@@ -159,7 +161,7 @@ def build(M):
     # estar: painel da TV na parede lateral
     box('Painel_TV', 0.05, 2.8, 2.2, -7.86, 1.2, z0 + 0.3, M['nogueira'], 0.004)
     box('TV', 0.04, 1.65, 0.95, -7.8, 1.2, z0 + 1.0, M['tela'], 0.004)
-    place('modern_wooden_cabinet', -7.55, 1.2, z0, rot=-math.pi / 2, collection='VEG')
+    place('modern_wooden_cabinet', -7.55, 1.2, z0, rot=math.pi / 2, collection='VEG')
     place('pachira_aquatica_01', -7.1, 4.2, z0, collection='VEG')
     place('calathea_orbifolia_01', 3.6, 4.2, z0, collection='VEG')
     # escada em balanço até o pavimento superior
@@ -255,11 +257,9 @@ def build(M):
     lib.cut(bpy.data.objects['Borda_piscina'], cutter)
     plane('Agua', L, W, -2, 11.6, -0.06, M['agua'], 'VIDRO')
     # espreguiçadeiras de madeira com almofada
+    # cabeceira em +Y: quem deita olha para a piscina
     for i, x in enumerate((-5.6, -4.0)):
-        box(f'Espreg_base_{i}', 0.72, 1.95, 0.28, x, 15.2, 0.1, M['carvalho'], 0.01)
-        box(f'Espreg_almof_{i}', 0.66, 1.3, 0.07, x, 14.85, 0.38, M['linho'], 0.025)
-        enc = box(f'Espreg_encosto_{i}', 0.66, 0.7, 0.07, x, 15.85, 0.42, M['linho'], 0.025)
-        enc.rotation_euler = (math.radians(-38), 0, 0)
+        mb.lounger(f'Espreg_{i}', x, 15.2, 0.1, M, 'carvalho', 'linho', head=1, soft_pad=False)
     box('Mesa_apoio_piscina', 0.45, 0.45, 0.4, -4.8, 15.6, 0.1, M['carvalho'], 0.01)
 
     # ---------------- Paisagismo ----------------

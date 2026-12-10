@@ -97,5 +97,92 @@
    ],
    "top": 2.801
   }
+ },
+ "lightmaps": {
+  "Terreno": {
+   "tex": "lm/predio-terreno.webp",
+   "lite": "lm/predio-terreno-lite.webp",
+   "scale": 1.6596
+  },
+  "Arquitetura": {
+   "tex": "lm/predio-arquitetura.webp",
+   "lite": "lm/predio-arquitetura-2k.webp",
+   "scale": 1.7887
+  },
+  "Andar_13": {
+   "tex": "lm/predio-andar_13.webp",
+   "lite": "lm/predio-andar_13-lite.webp",
+   "scale": 1.7601
+  },
+  "Andar_12": {
+   "tex": "lm/predio-andar_12.webp",
+   "lite": "lm/predio-andar_12-lite.webp",
+   "scale": 1.6132
+  },
+  "Andar_11": {
+   "tex": "lm/predio-andar_11.webp",
+   "lite": "lm/predio-andar_11-lite.webp",
+   "scale": 1.653
+  },
+  "Andar_10": {
+   "tex": "lm/predio-andar_10.webp",
+   "lite": "lm/predio-andar_10-lite.webp",
+   "scale": 1.5842
+  },
+  "Andar_09": {
+   "tex": "lm/predio-andar_09.webp",
+   "lite": "lm/predio-andar_09-lite.webp",
+   "scale": 1.6395
+  },
+  "Andar_08": {
+   "tex": "lm/predio-andar_08.webp",
+   "lite": "lm/predio-andar_08-lite.webp",
+   "scale": 1.5503
+  },
+  "Andar_07": {
+   "tex": "lm/predio-andar_07.webp",
+   "lite": "lm/predio-andar_07-lite.webp",
+   "scale": 1.6162
+  },
+  "Andar_06": {
+   "tex": "lm/predio-andar_06.webp",
+   "lite": "lm/predio-andar_06-lite.webp",
+   "scale": 1.5486
+  },
+  "Andar_05": {
+   "tex": "lm/predio-andar_05.webp",
+   "lite": "lm/predio-andar_05-lite.webp",
+   "scale": 1.6449
+  },
+  "Andar_04": {
+   "tex": "lm/predio-andar_04.webp",
+   "lite": "lm/predio-andar_04-lite.webp",
+   "scale": 1.5498
+  },
+  "Andar_03": {
+   "tex": "lm/predio-andar_03.webp",
+   "lite": "lm/predio-andar_03-lite.webp",
+   "scale": 1.617
+  },
+  "Andar_02": {
+   "tex": "lm/predio-andar_02.webp",
+   "lite": "lm/predio-andar_02-lite.webp",
+   "scale": 1.5669
+  },
+  "Andar_01": {
+   "tex": "lm/predio-andar_01.webp",
+   "lite": "lm/predio-andar_01-lite.webp",
+   "scale": 1.6055
+  }
+ },
+ "light": {
+  "sun": 4.436,
+  "sunColor": [
+   0.992,
+   1.0,
+   0.91
+  ],
+  "env": 1.067,
+  "skyIrradiance": 1.496
  }
 }

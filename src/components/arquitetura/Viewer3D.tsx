@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Building2, Minus, Pause, Play, Plus } from 'lucide-react'
-import type { ArchExample } from '@/data/arquitetura-3d'
+import { Building2, Image as ImageIcon, Minus, Pause, Play, Plus } from 'lucide-react'
+import { imageSrc, type ArchExample } from '@/data/arquitetura-3d'
 import type { Locale } from '@/lib/i18n/translations'
+import { SCENE_CONFIG } from './scenes/config'
 import { PREDIO_FLOORS, unitsOf, type UnitStatus } from './scenes/predio-units'
 import type { Stage } from './stage'
 
@@ -24,6 +25,10 @@ const COPY = {
     bedrooms: (n: number) => `${n} quartos`,
     status: { disponivel: 'Disponível', reservado: 'Reservado', vendido: 'Vendido' } as Record<UnitStatus, string>,
     canvas: (name: string) => `Modelo 3D interativo de ${name}`,
+    render: 'Render',
+    renderOn: 'Ver o render do Blender desta vista',
+    renderNone: 'Esta vista não tem render',
+    renderCaption: 'Render do Blender (Cycles) · mesma vista',
   },
   en: {
     loading: 'Loading the 3D model…',
@@ -41,6 +46,10 @@ const COPY = {
     bedrooms: (n: number) => `${n} bedrooms`,
     status: { disponivel: 'Available', reservado: 'Reserved', vendido: 'Sold' } as Record<UnitStatus, string>,
     canvas: (name: string) => `Interactive 3D model of ${name}`,
+    render: 'Render',
+    renderOn: 'Show the Blender render of this view',
+    renderNone: 'This view has no render',
+    renderCaption: 'Blender render (Cycles) · same view',
   },
 } as const
 
@@ -73,6 +82,7 @@ export default function Viewer3D({ example, locale, wheelZoom = false, autoTour 
   const [touring, setTouring] = useState(false)
   const [floor, setFloor] = useState<number | null>(null)
   const [hoverFloor, setHoverFloor] = useState<number | null>(null)
+  const [showRender, setShowRender] = useState(false)
   const onReadyRef = useRef(onReady)
   useEffect(() => {
     onReadyRef.current = onReady
@@ -95,14 +105,15 @@ export default function Viewer3D({ example, locale, wheelZoom = false, autoTour 
     ;(async () => {
       try {
         const [{ createStage }, { loadScene }] = await Promise.all([import('./stage'), import('./scenes/glb')])
-        const build = await loadScene(example.id)
+        const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768
+        const build = await loadScene(example.id, { lite })
         if (disposed) {
           const { disposeTree } = await import('./scenes/types')
           disposeTree(build.root)
           build.sky?.dispose()
+          for (const v of build.views) v.probe?.dispose()
           return
         }
-        const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         stage = createStage(canvas, build, {
           lite,
@@ -165,6 +176,10 @@ export default function Viewer3D({ example, locale, wheelZoom = false, autoTour 
   }
 
   const units = floor ? unitsOf(floor) : null
+  // render do Blender da vista atual (<cena>-<vista>.webp), quando existe
+  const viewName = view >= 0 ? SCENE_CONFIG[example.id].views[view] : undefined
+  const shot = viewName ? example.images.find((im) => im.src.endsWith(`/${example.id}-${viewName}.webp`)) : undefined
+  const renderShown = showRender && !!shot
   const btn =
     'inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-medium tracking-[0.12em] uppercase border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400'
 
@@ -189,7 +204,15 @@ export default function Viewer3D({ example, locale, wheelZoom = false, autoTour 
             )}
           </div>
         )}
-        {status === 'ready' && (
+        {renderShown && shot && (
+          <figure className="absolute inset-0 m-0 bg-[#0b0b0c]">
+            <img src={imageSrc(shot, locale)} alt={shot.alt[locale]} className="w-full h-full object-contain" />
+            <figcaption className="absolute left-3 bottom-3 bg-black/70 border border-white/15 px-2 py-1 text-[10px] tracking-[0.18em] uppercase text-white/75">
+              {copy.renderCaption}
+            </figcaption>
+          </figure>
+        )}
+        {status === 'ready' && !renderShown && (
           <div className="absolute right-3 top-3 flex flex-col gap-1.5">
             <button type="button" onClick={() => stageRef.current?.zoom(0.8)} aria-label={copy.zoomIn} className="h-9 w-9 grid place-items-center bg-black/60 border border-white/20 text-white hover:border-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -254,9 +277,20 @@ export default function Viewer3D({ example, locale, wheelZoom = false, autoTour 
           ))}
           <button
             type="button"
+            onClick={() => setShowRender((x) => !x)}
+            disabled={!shot}
+            aria-pressed={renderShown}
+            title={shot ? copy.renderOn : copy.renderNone}
+            className={`${btn} ml-auto disabled:opacity-35 disabled:cursor-not-allowed ${renderShown ? 'border-orange-500 text-orange-400' : 'border-white/20 text-white/80 enabled:hover:border-white/50'}`}
+          >
+            <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            {copy.render}
+          </button>
+          <button
+            type="button"
             onClick={toggleTour}
             aria-pressed={touring}
-            className={`${btn} ml-auto ${touring ? 'border-orange-500 text-orange-400' : 'border-white/20 text-white/80 hover:border-white/50'}`}
+            className={`${btn} ${touring ? 'border-orange-500 text-orange-400' : 'border-white/20 text-white/80 hover:border-white/50'}`}
           >
             {touring ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
             {touring ? copy.stopTour : copy.tour}

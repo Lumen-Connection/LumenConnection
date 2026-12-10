@@ -18,10 +18,18 @@ export type SceneConfig = {
   paper?: string[]
   /** camadas do modelo (nós do GLB) ligadas só em certas vistas */
   layers?: Record<string, string[]>
+  /** exposição (stops) igual à dos renders; por vista quando muda */
+  exposure?: { default: number } & Record<string, number>
 }
 
 export const SCENE_CONFIG: Record<ArchSceneId, SceneConfig> = {
-  casa: { views: ['quintal', 'deck', 'fachada', 'aerea', 'interior'], orbit: { minDistance: 1.2, maxDistance: 90 }, shadowSize: 34, fogFar: 520 },
+  casa: {
+    views: ['quintal', 'deck', 'fachada', 'aerea', 'interior'],
+    orbit: { minDistance: 1.2, maxDistance: 90 },
+    shadowSize: 34,
+    fogFar: 520,
+    exposure: { default: 0.6, interior: 1.3 },
+  },
   apartamento: {
     views: ['maquete', 'planta', 'sala', 'quartos'],
     orbit: { minDistance: 1.2, maxDistance: 40 },
@@ -29,7 +37,20 @@ export const SCENE_CONFIG: Record<ArchSceneId, SceneConfig> = {
     fogFar: 520,
     paper: ['maquete', 'planta', 'quartos'],
     layers: { Forro: ['sala'] },
+    exposure: { default: 0.4, sala: 2.4 },
   },
-  predio: { views: ['torre', 'rua', 'lazer', 'fundos'], orbit: { minDistance: 6, maxDistance: 220 }, shadowSize: 52, fogFar: 900 },
-  galpao: { views: ['geral', 'escritorio', 'docas', 'implantacao'], orbit: { minDistance: 10, maxDistance: 260 }, shadowSize: 78, fogFar: 900 },
+  predio: {
+    views: ['torre', 'rua', 'lazer', 'fundos'],
+    orbit: { minDistance: 6, maxDistance: 220 },
+    shadowSize: 52,
+    fogFar: 900,
+    exposure: { default: 0.6 },
+  },
+  galpao: {
+    views: ['geral', 'escritorio', 'docas', 'implantacao'],
+    orbit: { minDistance: 10, maxDistance: 260 },
+    shadowSize: 78,
+    fogFar: 900,
+    exposure: { default: 0.6 },
+  },
 }

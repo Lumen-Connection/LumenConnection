@@ -35,7 +35,7 @@ IMPOSTOR_TOTAL = 200000  # ou quando as cópias somadas passam disso
 
 def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    opt = {'scene': None, 'no_impostors': '--no-impostors' in a}
+    opt = {'scene': None, 'no_impostors': '--no-impostors' in a, 'lightmap': '--lightmap' in a}
     if '--scene' in a:
         opt['scene'] = a[a.index('--scene') + 1]
     return opt
@@ -274,9 +274,17 @@ def lin_to_srgb(a):
     return np.where(a <= 0.0031308, a * 12.92, 1.055 * np.power(np.clip(a, 0, None), 1 / 2.4) - 0.055)
 
 
+def hsv_saturation(rgb, sat):
+    """Saturação como o nó Hue/Saturation do Blender (em HSV, linear): o
+    valor (canal mais forte) fica, não a luminância. Dessaturar uma textura
+    avermelhada dá um cinza claro, não escuro."""
+    v = rgb.max(axis=-1, keepdims=True)
+    return v - (v - rgb) * sat
+
+
 def processed_texture(tex, tint, sat):
     """Difusa do Poly Haven reduzida, com saturação e tom já aplicados."""
-    key = f'{tex}_{sat:.2f}_' + '_'.join(f'{t:.2f}' for t in tint)
+    key = f'{tex}_hsv{sat:.2f}_' + '_'.join(f'{t:.2f}' for t in tint)
     fp = os.path.join(CACHE, f'{key}.png')
     if not os.path.exists(fp):
         folder = f'{lib.ASSETS}/textures/{tex}'
@@ -290,8 +298,7 @@ def processed_texture(tex, tint, sat):
         # foreach_get devolve os valores já em sRGB normalizado.
         rgb = srgb_to_lin(a[:, :3])
         if sat != 1.0:
-            lum = (rgb * np.array([0.2126, 0.7152, 0.0722])).sum(axis=1, keepdims=True)
-            rgb = lum + (rgb - lum) * sat
+            rgb = hsv_saturation(rgb, sat)
         rgb = np.clip(rgb * np.array(tint), 0, 1)
         a[:, :3] = lin_to_srgb(rgb)
         a[:, 3] = 1
@@ -542,6 +549,7 @@ def apply_and_join(objs, name):
     objs = [o for o in objs if o.type in ('MESH', 'FONT', 'CURVE')]
     if not objs:
         return None
+    src = [o.name for o in objs]
     dg = bpy.context.evaluated_depsgraph_get()
     meshes = []
     for o in objs:
@@ -577,10 +585,89 @@ def apply_and_join(objs, name):
         clash.name = name + '_old'
     ob.name = name
     out.name = name
+    ob['src'] = src
     return ob
 
 
 # ---------------------------------------------------------------------------
+# Lightmap: segundo UV nas malhas fixas; o bake roda depois (bake_lm.py)
+# ---------------------------------------------------------------------------
+
+LM_SKIP = ('glass', 'water', 'fence')
+
+
+def material_albedo(m):
+    """Cor média (linear) do material, para o bake calcular a luz rebatida."""
+    p = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m.use_nodes else None
+    if p is None:
+        return list(m.diffuse_color)[:3]
+    inp = p.inputs['Base Color']
+    if not inp.is_linked:
+        return list(inp.default_value)[:3]
+    node, seen = inp.links[0].from_node, 0
+    while node is not None and node.type != 'TEX_IMAGE' and seen < 6:
+        ins = [i for i in node.inputs if i.is_linked]
+        node = ins[0].links[0].from_node if ins else None
+        seen += 1
+    img = node.image if node is not None and node.type == 'TEX_IMAGE' else None
+    if img is None or not img.size[0]:
+        return list(m.diffuse_color)[:3]
+    a = np.empty(img.size[0] * img.size[1] * img.channels, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    rgb = a.reshape(-1, img.channels)[::7, :3]
+    if not img.is_float and img.colorspace_settings.name == 'sRGB':
+        rgb = srgb_to_lin(rgb)
+    return [float(x) for x in rgb.mean(axis=0)]
+
+
+def lightmap_uv(ob):
+    """UV 'LM' (TEXCOORD_1) com ilhas na mesma densidade, sem sobreposição.
+    Vidro, água e tela ficam fora (colapsados fora do quadro)."""
+    me = ob.data
+    if not me.uv_layers:
+        me.uv_layers.new(name='UVMap')
+    base = me.uv_layers[0]
+    lm = me.uv_layers.new(name='LM')
+    me.uv_layers.active = lm
+    base.active_render = True
+    skip = {i for i, m in enumerate(me.materials) if m is not None and m.get('arq_kind') in LM_SKIP}
+    for poly in me.polygons:
+        poly.select = poly.material_index not in skip
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_mode(type='FACE')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for poly in me.polygons:
+        poly.select = poly.material_index not in skip
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.003, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    data = me.uv_layers['LM'].data  # o modo de edição realoca as camadas: busca de novo
+    for poly in me.polygons:
+        if poly.material_index in skip:
+            for li in poly.loop_indices:
+                data[li].uv = (5.0, 5.0)
+    me.uv_layers.active = me.uv_layers[0]
+    area = sum(p.area for p in me.polygons if p.material_index not in skip)
+    print('LM uv', ob.name, len(me.polygons), 'faces', round(area), 'm2')
+    return area
+
+
+def lightmap_prepare(scene_name, targets):
+    """Cria o UV do lightmap e salva as malhas (com o albedo médio de cada
+    material) num .blend que o bake_lm.py usa dentro da cena completa."""
+    info = {}
+    for ob in targets:
+        for m in ob.data.materials:
+            if m is not None and 'lm_albedo' not in m:
+                m['lm_albedo'] = material_albedo(m)
+        info[ob.name] = {'area': round(lightmap_uv(ob), 1)}
+    path = os.path.join(HERE, 'out', 'web', f'{scene_name}-lm.blend')
+    bpy.data.libraries.write(path, set(targets), fake_user=True)
+    print('LM alvos', path, info)
+    return info
 
 
 def main():
@@ -703,13 +790,29 @@ def main():
             j['andar'] = f
     for gname, objs in groups.items():
         apply_and_join(objs, gname)
-    rest += [ob for ob in sc.objects if ob.get('arq_keep')]
+    keep = [ob for ob in sc.objects if ob.get('arq_keep')]
+    if o['lightmap']:
+        apply_and_join(keep, 'Cercas')
+    else:
+        rest += keep
     dropped = [ob for ob in sc.objects if ob.name in skip]
     big = [ob for ob in rest if max(ob.dimensions) > 150]
-    apply_and_join(big, 'Terreno')
-    apply_and_join([ob for ob in rest if ob not in big], 'Arquitetura')
+    terrain = apply_and_join(big, 'Terreno')
+    arch = apply_and_join([ob for ob in rest if ob not in big], 'Arquitetura')
     for ob in dropped:
         bpy.data.objects.remove(ob)
+    if o['lightmap']:
+        targets = [ob for ob in (arch, terrain) if ob is not None]
+        targets += [ob for ob in sc.objects if ob.type == 'MESH' and (ob.get('andar') is not None or ob.name in groups)]
+        meta['lightmap'] = lightmap_prepare(name, targets)
+
+    # dados só do bake não vão para o GLB
+    for ob in sc.objects:
+        if 'src' in ob:
+            del ob['src']
+    for m in bpy.data.materials:
+        if 'lm_albedo' in m:
+            del m['lm_albedo']
 
     path = os.path.join(OUT, f'{name}.glb')
     bpy.ops.export_scene.gltf(

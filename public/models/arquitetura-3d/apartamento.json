@@ -61,5 +61,44 @@
   ],
   "elevation": 47.86
  },
- "impostors": {}
+ "impostors": {},
+ "probes": {
+  "sala": "lm/apartamento-sonda-sala.hdr"
+ },
+ "lightmaps": {
+  "Arquitetura": {
+   "tex": "lm/apartamento-arquitetura.webp",
+   "lite": "lm/apartamento-arquitetura-2k.webp",
+   "scale": 2.1566
+  }
+ },
+ "lightmapVariants": {
+  "fechado": {
+   "views": [
+    "sala"
+   ],
+   "maps": {
+    "Arquitetura": {
+     "tex": "lm/apartamento-arquitetura-fechado.webp",
+     "lite": "lm/apartamento-arquitetura-fechado-2k.webp",
+     "scale": 1.7862
+    },
+    "Forro": {
+     "tex": "lm/apartamento-forro-fechado.webp",
+     "lite": "lm/apartamento-forro-fechado-lite.webp",
+     "scale": 1.9843
+    }
+   }
+  }
+ },
+ "light": {
+  "sun": 4.436,
+  "sunColor": [
+   0.992,
+   1.0,
+   0.91
+  ],
+  "env": 1.067,
+  "skyIrradiance": 1.496
+ }
 }

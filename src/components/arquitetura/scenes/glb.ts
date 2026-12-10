@@ -5,18 +5,117 @@
  */
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import type { ArchSceneId } from '@/data/arquitetura-3d'
-import type { SceneBuild, View } from './types'
+import type { SceneBuild, SceneLight, View } from './types'
 import { MODEL_BASE as BASE, SCENE_CONFIG as CONFIG } from './config'
 
 
 type Vec3 = [number, number, number]
 type ExportView = { position: Vec3; target: Vec3; fov?: number; ortho?: number }
 type Impostor = { tex: string; sv: number; st: number; c: Vec3; top: number }
+type Lightmap = { tex: string; lite: string; scale: number }
 type Meta = {
   views: Record<string, ExportView>
   sun: { direction: Vec3; elevation: number }
   impostors: Record<string, Impostor>
+  /** luz pré-calculada no Cycles (bake_lm.py), por malha do GLB */
+  lightmaps?: Record<string, Lightmap>
+  light?: SceneLight
+  /** sondas de luz por vista (interiores): panorama HDR */
+  probes?: Record<string, string>
+  /** outras versões da luz, usadas só em algumas vistas (ex.: com forro) */
+  lightmapVariants?: Record<string, { views: string[]; maps: Record<string, Lightmap> }>
+}
+
+/** lightmap carregado: textura e fator (a textura guarda luz / scale) */
+type LoadedLightmap = { tex: THREE.Texture; scale: number }
+
+const LM_SKIP = new Set(['glass', 'water', 'fence'])
+
+/**
+ * Referência do brilho do céu nas malhas com lightmap (irradiância abaixo
+ * da qual o reflexo do céu é atenuado: sob cobertura não se vê o céu). O
+ * palco ajusta por vista; com sonda de interior, ~0 (reflete a sonda).
+ */
+export const LM_SPEC_REF = { value: 0.75 }
+
+/**
+ * Luz do lightmap no lugar do sol e do céu difuso; o reflexo do céu (IBL
+ * especular) continua, atenuado onde o lightmap mostra pouca luz.
+ */
+function lightmappedShader(shader: THREE.WebGLProgramParametersWithUniforms) {
+  shader.uniforms.lmSpecRef = LM_SPEC_REF
+  shader.fragmentShader = `uniform float lmSpecRef;\n${shader.fragmentShader}`.replace(
+    '#include <lights_fragment_end>',
+    `reflectedLight.directDiffuse = vec3( 0.0 );
+reflectedLight.directSpecular = vec3( 0.0 );
+iblIrradiance = vec3( 0.0 );
+#ifdef USE_LIGHTMAP
+	radiance *= clamp( dot( lightMapIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) / max( lmSpecRef, 1e-4 ), 0.0, 1.0 );
+#endif
+#include <lights_fragment_end>`,
+  )
+}
+
+/**
+ * Malhas com lightmap: cor do material x luz do Cycles (sombra e luz
+ * rebatida já estão na textura), mais o reflexo do céu. Vidro, água, tela e
+ * materiais que brilham ficam como estão. Devolve a função que troca a
+ * versão da luz (variantes por vista); sem nome, a versão base.
+ */
+function applyLightmaps(
+  scene: THREE.Object3D,
+  base: Record<string, LoadedLightmap>,
+  variants: Record<string, Record<string, LoadedLightmap>>,
+): (variant?: string) => void {
+  const names = new Set([...Object.keys(base), ...Object.values(variants).flatMap((v) => Object.keys(v))])
+  for (const name of names) {
+    const node = scene.getObjectByName(name)
+    const lm = base[name] ?? Object.values(variants).find((v) => v[name])?.[name]
+    if (!node || !lm) continue
+    const { tex } = lm
+    const cache = new Map<THREE.Material, THREE.Material>()
+    const convert = (m: THREE.Material) => {
+      const std = m as THREE.MeshStandardMaterial
+      const kind = m.userData?.arq_kind as string | undefined
+      if (!std.isMeshStandardMaterial || (kind && LM_SKIP.has(kind)) || m.transparent || std.emissive.getHex() !== 0) return m
+      let out = cache.get(m)
+      if (!out) {
+        const lit = std.clone()
+        lit.lightMap = tex
+        lit.lightMapIntensity = Math.PI * lm.scale
+        lit.userData = { ...m.userData, lightmapped: true }
+        lit.onBeforeCompile = lightmappedShader
+        lit.customProgramCacheKey = () => 'lightmapped'
+        out = lit
+        cache.set(m, out)
+      }
+      return out
+    }
+    node.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(convert) : convert(mesh.material)
+      // a sombra deles já está no lightmap; continuam fazendo sombra nos móveis
+      mesh.receiveShadow = false
+    })
+  }
+  return (variant) => {
+    for (const name of names) {
+      const lm = (variant && variants[variant]?.[name]) || base[name]
+      if (!lm) continue
+      scene.getObjectByName(name)?.traverse((o) => {
+        const mesh = o as THREE.Mesh
+        if (!mesh.isMesh) return
+        for (const m of [mesh.material].flat() as THREE.MeshStandardMaterial[]) {
+          if (!m.userData.lightmapped) continue
+          m.lightMap = lm.tex
+          m.lightMapIntensity = Math.PI * lm.scale
+        }
+      })
+    }
+  }
 }
 
 function loadTexture(url: string): Promise<THREE.Texture> {
@@ -57,12 +156,11 @@ function tuneMaterials(root: THREE.Object3D) {
         m.opacity = 0.35
         m.depthWrite = false
         mesh.castShadow = false
-      } else if (kind === 'hedge') {
+      } else if (kind === 'hedge' || (m.transparent && m.alphaMap === null && m.map && m.opacity === 1)) {
+        // folhas e recortes com alfa: recorte em vez de mistura (opaco de
+        // novo, então volta a gravar profundidade, que o glTF BLEND desliga)
         m.transparent = false
-        m.alphaTest = 0.5
-      } else if (m.transparent && m.alphaMap === null && m.map && m.opacity === 1) {
-        // folhas e recortes com alfa: recorte em vez de mistura
-        m.transparent = false
+        m.depthWrite = true
         m.alphaTest = 0.5
       }
     }
@@ -119,6 +217,9 @@ function prepareFloors(scene: THREE.Object3D) {
       if (!mesh.isMesh) return
       const clone = (m: THREE.Material) => {
         const x = m.clone()
+        // clone() não leva o shader do lightmap
+        x.onBeforeCompile = m.onBeforeCompile
+        x.customProgramCacheKey = m.customProgramCacheKey
         return x
       }
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(clone) : clone(mesh.material)
@@ -128,7 +229,7 @@ function prepareFloors(scene: THREE.Object3D) {
   })
 }
 
-export async function loadScene(id: ArchSceneId): Promise<SceneBuild> {
+export async function loadScene(id: ArchSceneId, opts: { lite?: boolean } = {}): Promise<SceneBuild> {
   const cfg = CONFIG[id]
   const [meta, gltf, sky] = await Promise.all([
     fetch(`${BASE}/${id}.json`).then((r) => {
@@ -151,10 +252,42 @@ export async function loadScene(id: ArchSceneId): Promise<SceneBuild> {
     }),
   )
 
+  const loadLightmaps = async (maps: Record<string, Lightmap>) => {
+    const out: Record<string, LoadedLightmap> = {}
+    await Promise.all(
+      Object.entries(maps).map(async ([name, lm]) => {
+        const t = await loadTexture(`${BASE}/${opts.lite ? lm.lite : lm.tex}`)
+        t.colorSpace = THREE.SRGBColorSpace
+        t.flipY = false // mesma convenção de UV do glTF
+        t.channel = 1 // TEXCOORD_1 = UV 'LM' do Blender
+        t.anisotropy = 4
+        out[name] = { tex: t, scale: lm.scale }
+      }),
+    )
+    return out
+  }
+  const variantEntries = Object.entries(meta.lightmaps ? (meta.lightmapVariants ?? {}) : {})
+  const [lightBase, ...lightAlt] = await Promise.all([
+    loadLightmaps(meta.lightmaps ?? {}),
+    ...variantEntries.map(([, v]) => loadLightmaps(v.maps)),
+  ])
+  const lightVariants = Object.fromEntries(variantEntries.map(([k], i) => [k, lightAlt[i]]))
+
+  // sondas só fazem sentido com a luz calibrada do lightmap
+  const probes: Record<string, THREE.Texture> = {}
+  await Promise.all(
+    Object.entries(meta.lightmaps ? (meta.probes ?? {}) : {}).map(async ([view, file]) => {
+      const t = await new HDRLoader().loadAsync(`${BASE}/${file}`)
+      t.mapping = THREE.EquirectangularReflectionMapping
+      probes[view] = t
+    }),
+  )
+
   const root = new THREE.Group()
   const scene = gltf.scene
   scene.updateMatrixWorld(true)
   tuneMaterials(scene)
+  const setLightmap = meta.lightmaps ? applyLightmaps(scene, lightBase, lightVariants) : undefined
   prepareFloors(scene)
   root.add(scene)
   root.add(buildImpostors(scene, meta, textures))
@@ -169,6 +302,9 @@ export async function loadScene(id: ArchSceneId): Promise<SceneBuild> {
     const look = {
       paper: cfg.paper?.includes(name),
       show: layerNames.filter((l) => cfg.layers?.[l].includes(name)),
+      exposure: cfg.exposure ? (cfg.exposure[name] ?? cfg.exposure.default) : undefined,
+      probe: probes[name],
+      lightmap: variantEntries.find(([, v]) => v.views.includes(name))?.[0],
     }
     return v.ortho
       ? { position: v.position, target: v.target, ortho: { size: v.ortho }, ...look }
@@ -185,5 +321,8 @@ export async function loadScene(id: ArchSceneId): Promise<SceneBuild> {
     sunDirection: meta.sun.direction,
     fogFar: cfg.fogFar,
     layers,
+    light: meta.lightmaps ? meta.light : undefined,
+    setLightmap,
+    lightmapSpec: meta.lightmaps ? LM_SPEC_REF : undefined,
   }
 }

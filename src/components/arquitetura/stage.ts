@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { installBlenderAgX } from './agx'
 import { disposeTree, type SceneBuild, type View } from './scenes/types'
 
 export type PickInfo = Record<string, unknown> | null
@@ -41,6 +42,9 @@ function skyTexture(): THREE.CanvasTexture {
   return t
 }
 
+/** cor do destaque do andar em materiais com lightmap */
+const HIGHLIGHT = new THREE.Color('#f97316')
+
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 export function createStage(canvas: HTMLCanvasElement, build: SceneBuild, opts: StageOptions = {}) {
@@ -52,7 +56,10 @@ export function createStage(canvas: HTMLCanvasElement, build: SceneBuild, opts: 
   })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.lite ? 1.5 : 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  // com luz pré-calculada: mesma transformação de cor (AgX) e exposição do Blender
+  const light = build.light
+  if (light) installBlenderAgX()
+  renderer.toneMapping = light ? THREE.CustomToneMapping : THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -69,10 +76,17 @@ export function createStage(canvas: HTMLCanvasElement, build: SceneBuild, opts: 
   const room = build.sky ? null : new RoomEnvironment()
   const envRT = build.sky ? pmrem.fromEquirectangular(build.sky) : pmrem.fromScene(room as RoomEnvironment, 0.04)
   scene.environment = envRT.texture
-  scene.environmentIntensity = build.sky ? 0.9 : 0.55
+  // sondas de luz (interiores): ambiente medido no Cycles, já na escala certa
+  const probeRT = new Map<THREE.Texture, THREE.WebGLRenderTarget>()
+  for (const v of build.views) if (v.probe && !probeRT.has(v.probe)) probeRT.set(v.probe, pmrem.fromEquirectangular(v.probe))
+  const envBase = light ? light.env : build.sky ? 0.9 : 0.55
+  scene.environmentIntensity = envBase
 
-  scene.add(new THREE.HemisphereLight('#e4f0ff', '#8a7a62', build.sky ? 0.35 : 0.85))
-  const sun = new THREE.DirectionalLight('#fff0db', build.sky ? 2.6 : 3.1)
+  // luz em tempo real: só nos móveis quando há lightmap (sol e céu medidos no HDRI)
+  scene.add(new THREE.HemisphereLight('#e4f0ff', '#8a7a62', light ? 0 : build.sky ? 0.35 : 0.85))
+  const sun = light
+    ? new THREE.DirectionalLight(new THREE.Color().setRGB(...light.sunColor), light.sun)
+    : new THREE.DirectionalLight('#fff0db', build.sky ? 2.6 : 3.1)
   const sunDir = build.sunDirection ? new THREE.Vector3(...build.sunDirection) : new THREE.Vector3(-34, 40, -24)
   sun.position.copy(sunDir).setLength(Math.max(60, build.shadowSize * 1.8))
   sun.castShadow = true
@@ -127,6 +141,14 @@ export function createStage(canvas: HTMLCanvasElement, build: SceneBuild, opts: 
   /** fundo e camadas de cada vista (também no início das transições) */
   const applyLook = (v: View) => {
     scene.background = v.ortho || v.paper ? paper : sky
+    if (v.exposure !== undefined) renderer.toneMappingExposure = 2 ** v.exposure
+    const probe = v.probe && probeRT.get(v.probe)
+    scene.environment = probe ? probe.texture : envRT.texture
+    scene.environmentIntensity = probe ? 1 : envBase
+    build.setLightmap?.(v.lightmap)
+    // reflexo do céu some onde chega menos da metade da luz do céu aberto;
+    // com a sonda, o reflexo já é o do próprio interior
+    if (build.lightmapSpec) build.lightmapSpec.value = probe ? 0 : 0.5 * (light?.skyIrradiance ?? 1.5)
     for (const l of build.layers ?? []) l.visible = !!v.show?.includes(l.name)
   }
 
@@ -337,9 +359,15 @@ export function createStage(canvas: HTMLCanvasElement, build: SceneBuild, opts: 
         p.traverse((o) => {
           const m = o as THREE.Mesh
           if (!m.isMesh || !o.userData.tint) return
-          const mat = m.material as THREE.MeshStandardMaterial
-          mat.emissive.set(state === 'active' ? '#f97316' : state === 'hover' ? '#fb923c' : '#000000')
-          mat.emissiveIntensity = state === 'active' ? 0.75 : state === 'hover' ? 0.35 : 0
+          const mat = m.material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial
+          if ('emissive' in mat) {
+            mat.emissive.set(state === 'active' ? '#f97316' : state === 'hover' ? '#fb923c' : '#000000')
+            mat.emissiveIntensity = state === 'active' ? 0.75 : state === 'hover' ? 0.35 : 0
+          } else {
+            // com lightmap não há emissive: tinge a cor
+            const base = (mat.userData.baseColor ??= mat.color.clone()) as THREE.Color
+            mat.color.copy(base).lerp(HIGHLIGHT, state === 'active' ? 0.6 : state === 'hover' ? 0.3 : 0)
+          }
         })
       }
     },
@@ -366,6 +394,10 @@ export function createStage(canvas: HTMLCanvasElement, build: SceneBuild, opts: 
       disposeTree(build.root)
       sky.dispose()
       envRT.dispose()
+      for (const [t, rt] of probeRT) {
+        t.dispose()
+        rt.dispose()
+      }
       pmrem.dispose()
       room?.traverse((o) => {
         const m = o as THREE.Mesh

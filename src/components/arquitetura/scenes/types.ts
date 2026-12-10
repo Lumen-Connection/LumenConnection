@@ -12,7 +12,16 @@ export type View = {
   paper?: boolean
   /** camadas (SceneBuild.layers) visíveis nesta vista */
   show?: string[]
+  /** exposição em stops, como no render do Blender */
+  exposure?: number
+  /** sonda de luz (panorama HDR do Cycles) usada como ambiente nesta vista */
+  probe?: THREE.Texture
+  /** versão da luz pré-calculada desta vista (sem nome: a base) */
+  lightmap?: string
 }
+
+/** Luz medida no HDRI (bake_lm.py): sol e céu na mesma escala do Cycles. */
+export type SceneLight = { sun: number; sunColor: [number, number, number]; env: number; skyIrradiance?: number }
 
 export type SceneBuild = {
   root: THREE.Group
@@ -30,6 +39,12 @@ export type SceneBuild = {
   fogFar?: number
   /** partes do modelo ligadas só em algumas vistas (ex.: forro) */
   layers?: THREE.Object3D[]
+  /** cena com luz pré-calculada: sol/céu calibrados e tone mapping AgX */
+  light?: SceneLight
+  /** troca a versão da luz pré-calculada (View.lightmap) */
+  setLightmap?: (variant?: string) => void
+  /** irradiância de referência do reflexo do céu nas malhas com lightmap */
+  lightmapSpec?: { value: number }
 }
 
 export function disposeTree(root: THREE.Object3D): void {

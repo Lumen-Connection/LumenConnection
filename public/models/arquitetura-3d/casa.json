@@ -167,5 +167,30 @@
    ],
    "top": 1.426
   }
+ },
+ "lightmaps": {
+  "Terreno": {
+   "tex": "lm/casa-terreno.webp",
+   "lite": "lm/casa-terreno-lite.webp",
+   "scale": 1.6565
+  },
+  "Arquitetura": {
+   "tex": "lm/casa-arquitetura.webp",
+   "lite": "lm/casa-arquitetura-2k.webp",
+   "scale": 1.6934
+  }
+ },
+ "light": {
+  "sun": 4.436,
+  "sunColor": [
+   0.992,
+   1.0,
+   0.91
+  ],
+  "env": 1.066,
+  "skyIrradiance": 1.496
+ },
+ "probes": {
+  "interior": "lm/casa-sonda-interior.hdr"
  }
 }

@@ -84,5 +84,27 @@
    ],
    "top": 3.097
   }
+ },
+ "lightmaps": {
+  "Terreno": {
+   "tex": "lm/galpao-terreno.webp",
+   "lite": "lm/galpao-terreno-lite.webp",
+   "scale": 1.6558
+  },
+  "Arquitetura": {
+   "tex": "lm/galpao-arquitetura.webp",
+   "lite": "lm/galpao-arquitetura-2k.webp",
+   "scale": 1.702
+  }
+ },
+ "light": {
+  "sun": 4.436,
+  "sunColor": [
+   0.992,
+   1.0,
+   0.91
+  ],
+  "env": 1.067,
+  "skyIrradiance": 1.496
  }
 }

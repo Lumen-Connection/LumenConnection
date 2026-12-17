@@ -76,7 +76,8 @@ export const lumenApps: LumenApp[] = [
     license: 'AGPL-3.0',
     // Os repositórios mantiveram o nome antigo para as atualizações não quebrarem.
     builds: [
-      { platform: 'windows', repo: 'lumen-stream', assets: WINDOWS },
+      // A release também traz LumenStream-Setup, cópia que só a atualização da 1.x procura.
+      { platform: 'windows', repo: 'lumen-stream', assets: [/^volumen-setup.*\.exe$/i, ...WINDOWS] },
       { platform: 'android', repo: 'lumen-stream-mobile', assets: ANDROID },
     ],
   },

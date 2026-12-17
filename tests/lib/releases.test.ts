@@ -52,6 +52,19 @@ describe('resolveApp with the file names each repo publishes', () => {
     assert.equal(resolved.files.length, 6, 'checksum files stay out of the list')
   })
 
+  test('Volumen 2.0 offers its own installer, not the copy kept for 1.x updates', () => {
+    const [windows] = resolveApp(app('volumen'), {
+      'lumen-stream': release('v2.0.0', [
+        'lumen-stream-windows.zip',
+        'LumenStream-Setup-2.0.0.exe',
+        'SHA256SUMS.txt',
+        'Volumen-Setup-2.0.0.exe',
+      ]),
+    }).downloads
+    assert.equal(windows.file?.name, 'Volumen-Setup-2.0.0.exe')
+    assert.equal(windows.version, '2.0.0')
+  })
+
   test('one repo can serve three platforms', () => {
     const resolved = resolveApp(app('lumen-sync'), {
       'lumen-sync': release('v1.0.1', ['composeApp-release.apk', 'lumen-sync_1.0.1-1_amd64.deb', 'Lumen.Sync-1.0.1.msi']),

@@ -8,6 +8,7 @@ import { CornerBrackets, SectionLabel } from '@/components/ui/corner-brackets'
 import dynamic from 'next/dynamic'
 import { hasMedia, isVideoSource } from '@/lib/media'
 import { LazyVideo } from '@/components/media/LazyVideo'
+import { DownloadsTeaser } from '@/components/downloads/DownloadsTeaser'
 import { ModsTeaser } from '@/components/mods/ModsTeaser'
 import { ArchitectureTeaser } from '@/components/arquitetura/ArchitectureTeaser'
 import { sanitizeUrl } from '@/lib/url'
@@ -703,6 +704,7 @@ export function ProjectsSection({ pendingCategory, viewAllTrigger }: { pendingCa
               </m.div>
             )}
           </AnimatePresence>
+          <DownloadsTeaser />
           <ModsTeaser />
         </div>
 

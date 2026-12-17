@@ -1,7 +1,7 @@
 'use client'
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { homePath } from '@/data/service-links'
+import { downloadsPath, homePath } from '@/data/service-links'
 import { useLocale } from '@/lib/i18n/LocaleContext'
 
 const LABELS = {
@@ -43,6 +43,12 @@ export function ServiceHeader() {
             className="hidden sm:inline hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
           >
             {labels.projects}
+          </a>
+          <a
+            href={downloadsPath(locale)}
+            className="hidden sm:inline hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+          >
+            Downloads
           </a>
           <a
             href={`${home}#contact`}

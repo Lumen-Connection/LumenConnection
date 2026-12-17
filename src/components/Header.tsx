@@ -3,6 +3,7 @@ import { m, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { navItems } from '@/app/portfolioData'
+import { downloadsPath } from '@/data/service-links'
 import { CornerBrackets } from '@/components/ui/corner-brackets'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { UpcomingProjects } from '@/components/UpcomingProjects'
@@ -23,7 +24,7 @@ const NAV_KEY_BY_HREF: Record<string, TranslationKey> = {
 }
 
 export function Header() {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const { activeColor } = useActiveColor()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLumenAIModalOpen, setIsLumenAIModalOpen] = useState(false)
@@ -54,6 +55,7 @@ export function Header() {
   // o conteúdo deixa de caber — coisa que breakpoints md: (px de viewport) não
   // detectam. (90rem em vez de @7xl/80rem: com o "Projetos Chegando" o conteúdo
   // completo precisa de ~87rem; abaixo disso os blocos se sobrepunham.)
+  // Com "Downloads" na nav, 90rem só comporta tudo enquanto o "Projetos Chegando" estiver vazio (ele some sozinho).
   return (
     <m.header role="banner" className="@container fixed top-0 left-0 right-0 z-50" style={{ backgroundColor: headerBackground, opacity: headerOpacity, y: headerY }}>
       <div className="container mx-auto px-5 sm:px-6 py-4 sm:py-5">
@@ -91,13 +93,22 @@ export function Header() {
                 {navLabel(item.href, item.label)}
               </m.a>
             ))}
+            <m.a
+              href={downloadsPath(locale)}
+              className="whitespace-nowrap text-xs font-medium tracking-[0.15em] uppercase text-white/90 hover:text-white transition-colors"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 * navItems.length }}
+            >
+              Downloads
+            </m.a>
             <m.button
               type="button"
               onClick={openLumenAIModal}
               className="group relative inline-flex items-center whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold tracking-[0.15em] uppercase border focus-visible:outline-none focus-visible:ring-2"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 * navItems.length }}
+              transition={{ duration: 0.5, delay: 0.1 * (navItems.length + 1) }}
               whileHover={{
                 backgroundColor: `${activeColor}1a`,
                 borderColor: `${activeColor}b3`,
@@ -163,6 +174,12 @@ export function Header() {
                   {navLabel(item.href, item.label)}
                 </a>
               ))}
+              <a
+                href={downloadsPath(locale)}
+                className="text-sm font-medium tracking-[0.15em] uppercase text-white/90 hover:text-white transition-colors"
+              >
+                Downloads
+              </a>
               <button
                 type="button"
                 onClick={openLumenAIModal}

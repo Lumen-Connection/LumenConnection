@@ -49,7 +49,7 @@ const CONTENT: Record<
       {
         heading: 'Links e serviços de terceiros',
         body: [
-          'Algumas partes do site levam a serviços externos: YouTube e Instagram (portfólio), GitHub (downloads do Lumen Music e do Lumen Chat) e WhatsApp (contato). Ao abrir esses links, valem as políticas de privacidade de cada serviço.',
+          'Algumas partes do site levam a serviços externos: YouTube e Instagram (portfólio), GitHub (downloads dos nossos apps) e WhatsApp (contato). Ao abrir esses links, valem as políticas de privacidade de cada serviço.',
         ],
       },
       {
@@ -97,7 +97,7 @@ const CONTENT: Record<
       {
         heading: 'Third-party links and services',
         body: [
-          'Some parts of the site lead to external services: YouTube and Instagram (portfolio), GitHub (Lumen Music and Lumen Chat downloads) and WhatsApp (contact). When you open those links, each service’s own privacy policy applies.',
+          'Some parts of the site lead to external services: YouTube and Instagram (portfolio), GitHub (downloads of our apps) and WhatsApp (contact). When you open those links, each service’s own privacy policy applies.',
         ],
       },
       {

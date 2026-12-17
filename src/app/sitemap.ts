@@ -78,6 +78,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   )
 
+  const downloadsPt = `${SITE.url}/downloads`
+  const downloadsEn = `${SITE.url}/en/downloads`
+  const downloadsLanguages = {
+    'pt-BR': downloadsPt,
+    'en-US': downloadsEn,
+    'x-default': downloadsPt,
+  }
+  entries.push(
+    {
+      url: downloadsPt,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      alternates: { languages: downloadsLanguages },
+    },
+    {
+      url: downloadsEn,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+      alternates: { languages: downloadsLanguages },
+    },
+  )
+
   const modsPt = `${SITE.url}/mods`
   const modsEn = `${SITE.url}/en/mods`
   const modsLanguages = {

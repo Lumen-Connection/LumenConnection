@@ -12,7 +12,7 @@ import { JsonLd, breadcrumbLd, softwareListLd } from '@/lib/seo/jsonld'
 export const metadata: Metadata = {
   title: 'Downloads',
   description:
-    'Baixe de graça os apps da Lumen Connection: Lumen Stream, Lumen Music, Lumen Sync, Lumen Chat e Orbit. Código aberto, para Windows, Linux e Android.',
+    'Baixe de graça os apps da Lumen Connection: Volumen (o antigo Lumen Stream, agora com o Lumen Music), Lumen Sync, Lumen Chat e Orbit. Código aberto, para Windows, Linux e Android.',
   alternates: {
     canonical: '/downloads',
     languages: {

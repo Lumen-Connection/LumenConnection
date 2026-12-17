@@ -10,12 +10,12 @@ import { useLocale } from '@/lib/i18n/LocaleContext'
 const COPY = {
   pt: {
     title: 'Use os apps que a gente faz.',
-    body: 'Lumen Stream, Lumen Music, Lumen Sync e Lumen Chat: gratuitos e de código aberto, para Windows, Linux e Android.',
+    body: 'Volumen, Lumen Sync e Lumen Chat: gratuitos e de código aberto, para Windows, Linux e Android.',
     cta: 'Baixar os apps',
   },
   en: {
     title: 'Use the apps we make.',
-    body: 'Lumen Stream, Lumen Music, Lumen Sync and Lumen Chat: free and open source, for Windows, Linux and Android.',
+    body: 'Volumen, Lumen Sync and Lumen Chat: free and open source, for Windows, Linux and Android.',
     cta: 'Download the apps',
   },
 } as const
@@ -32,7 +32,7 @@ export function DownloadsTeaser() {
     >
       <CornerBrackets color="rgba(255,255,255,0.38)" size={12} inset={-6} />
       <div className="flex items-center justify-center p-6 bg-black border-b md:border-b-0 md:border-r border-white/10">
-        <AppLattice apps={lumenApps} className="w-52 sm:w-60" />
+        <AppLattice apps={lumenApps.filter((app) => app.slug !== 'orbit')} className="w-52 sm:w-60" />
       </div>
       <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
         <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{copy.title}</h3>

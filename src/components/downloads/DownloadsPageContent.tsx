@@ -186,12 +186,20 @@ function AppRow({
           className="w-16 h-16 sm:w-24 sm:h-24 mb-5 sm:mb-0"
         />
         <div>
+          {app.formerSlugs?.map((slug) => (
+            <span key={slug} id={slug} aria-hidden="true" className="block scroll-mt-32" />
+          ))}
           <h2 id={`${app.slug}-title`} className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
             {app.name}
           </h2>
           <p className="mt-3 max-w-[55ch] text-base sm:text-lg text-white/80 leading-relaxed">
             {app.description[locale]}
           </p>
+          {app.note && (
+            <p className="mt-4 max-w-[55ch] border-l-2 border-white/30 pl-4 text-sm sm:text-base text-white/70 leading-relaxed">
+              {app.note[locale]}
+            </p>
+          )}
           <ul className="mt-6 space-y-2.5">
             {app.features[locale].map((feature) => (
               <li key={feature} className="flex gap-3 text-sm sm:text-base text-white/80 leading-relaxed">
@@ -325,7 +333,7 @@ export function DownloadsPageContent({
             )}
           </div>
           <nav aria-label={copy.appsNav}>
-            <AppLattice apps={apps} linked className="w-full max-w-72 md:max-w-none mx-auto" />
+            <AppLattice apps={apps.filter((app) => app.slug !== 'orbit')} linked className="w-full max-w-72 md:max-w-none mx-auto" />
           </nav>
         </header>
 

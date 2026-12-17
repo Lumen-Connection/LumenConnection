@@ -4,9 +4,13 @@ import type { LumenApp } from '@/data/apps'
 const SLOTS = ['left-1/4 top-0', 'left-0 top-1/4', 'left-1/2 top-1/4', 'left-1/4 top-1/2']
 const DIAMOND = { clipPath: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)' }
 
+/** Ícones que não têm o losango da marca (círculo, símbolo solto) entram menores. */
+const iconWidth = (icon: string) => (icon.endsWith('.svg') ? 'w-[54%]' : 'w-[88%]')
+
 /**
  * Os ícones dos apps usam o losango partido da marca; juntos, formam o
- * mesmo losango em escala maior. Com `linked`, cada um leva ao seu app.
+ * mesmo losango em escala maior. Uma posição sem app fica só com o contorno
+ * do losango. Com `linked`, cada ícone leva ao seu app.
  */
 export function AppLattice({
   apps,
@@ -19,8 +23,16 @@ export function AppLattice({
 }) {
   return (
     <div className={`relative aspect-square ${className}`}>
-      {apps.slice(0, SLOTS.length).map((app, i) => {
-        const slot = `absolute ${SLOTS[i]} w-1/2 h-1/2 flex items-center justify-center`
+      {SLOTS.map((position, i) => {
+        const slot = `absolute ${position} w-1/2 h-1/2 flex items-center justify-center`
+        const app = apps[i]
+        if (!app) {
+          return (
+            <div key={position} aria-hidden="true" className={slot}>
+              <div className="w-[56%] aspect-square rotate-45 border border-white/20" />
+            </div>
+          )
+        }
         const icon = (
           <img
             src={app.icon}
@@ -28,8 +40,7 @@ export function AppLattice({
             width={512}
             height={512}
             decoding="async"
-            // O ícone do Sync é um círculo: menor, para caber dentro do losango.
-            className={app.icon.endsWith('.svg') ? 'w-[54%] h-auto' : 'w-[88%] h-auto'}
+            className={`${iconWidth(app.icon)} h-auto`}
           />
         )
         return linked ? (

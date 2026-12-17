@@ -90,6 +90,10 @@ export function modsPath(locale: Locale): string {
   return locale === 'en' ? '/en/mods' : '/mods'
 }
 
+export function downloadsPath(locale: Locale): string {
+  return locale === 'en' ? '/en/downloads' : '/downloads'
+}
+
 export function architecturePath(locale: Locale): string {
   return locale === 'en' ? '/en/architecture-3d' : '/arquitetura-3d'
 }
@@ -99,6 +103,7 @@ const PAGE_PAIRS: { pt: string; en: string }[] = [
   { pt: '/politica-de-cookies', en: '/en/cookie-policy' },
   { pt: '/novosprojetos', en: '/en/upcoming-projects' },
   { pt: '/mods', en: '/en/mods' },
+  { pt: '/downloads', en: '/en/downloads' },
   { pt: '/arquitetura-3d', en: '/en/architecture-3d' },
 ]
 

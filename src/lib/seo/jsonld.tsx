@@ -1,8 +1,9 @@
 import { SITE } from '@/lib/site'
 import { CONTACT } from '@/lib/contact'
 import type { Locale } from '@/lib/i18n/translations'
-import { SERVICE_LINKS, servicePath } from '@/data/service-links'
+import { SERVICE_LINKS, downloadsPath, servicePath } from '@/data/service-links'
 import { getServiceContent, type ServiceSeo } from '@/data/services-seo'
+import type { ResolvedApp } from '@/lib/releases'
 
 const SOCIAL_PROFILES = [
   'https://www.instagram.com/lumenconnection',
@@ -98,6 +99,26 @@ export function breadcrumbLd(items: { name: string; url: string }[]) {
       position: index + 1,
       name: item.name,
       item: `${SITE.url}${item.url}`,
+    })),
+  }
+}
+
+const OS_NAME = { windows: 'Windows', linux: 'Linux', android: 'Android' } as const
+
+export function softwareListLd(apps: ResolvedApp[], locale: Locale) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': apps.map((app) => ({
+      '@type': 'SoftwareApplication',
+      name: app.name,
+      description: app.description[locale],
+      url: `${SITE.url}${downloadsPath(locale)}#${app.slug}`,
+      image: `${SITE.url}${app.icon}`,
+      operatingSystem: app.downloads.map((d) => OS_NAME[d.platform]).join(', '),
+      softwareVersion: app.downloads[0]?.version ?? undefined,
+      downloadUrl: app.downloads.map((d) => d.url),
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'BRL' },
+      publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     })),
   }
 }

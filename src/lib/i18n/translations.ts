@@ -296,6 +296,7 @@ export const translations = {
       'Métricas anônimas de uso para melhorar o site. Hoje não usamos nenhuma; se um dia usarmos, sua escolha aqui será respeitada.',
     'cookie.save': 'Salvar preferências',
     'footer.cookiePolicy': 'Política de Cookies',
+    'footer.downloads': 'Downloads',
     'footer.mods': 'Mods de Jogos',
 
     // Language switcher
@@ -650,6 +651,7 @@ export const translations = {
       'Anonymous usage metrics to improve the site. We use none today; if we ever do, your choice here will be respected.',
     'cookie.save': 'Save preferences',
     'footer.cookiePolicy': 'Cookie Policy',
+    'footer.downloads': 'Downloads',
     'footer.mods': 'Game Mods',
 
     // Language switcher

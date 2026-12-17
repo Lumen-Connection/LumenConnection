@@ -38,7 +38,7 @@ describe('pickRelease', () => {
 
 describe('resolveApp with the file names each repo publishes', () => {
   test('Windows gets the installer and Android gets arm64', () => {
-    const resolved = resolveApp(app('lumen-stream'), {
+    const resolved = resolveApp(app('volumen'), {
       'lumen-stream': release('v1.2.0', ['lumen-stream-windows.zip', 'LumenStream-Setup-1.2.0.exe', 'SHA256SUMS.txt']),
       'lumen-stream-mobile': release('v0.3.0', [...APKS, 'SHA256SUMS.txt']),
     })
@@ -72,8 +72,8 @@ describe('resolveApp with the file names each repo publishes', () => {
   })
 
   test('without release data, links to the releases page', () => {
-    const resolved = resolveApp(app('lumen-music'), {})
-    assert.equal(resolved.downloads[0].url, 'https://github.com/Lumen-Connection/lumen-music/releases')
+    const resolved = resolveApp(app('lumen-chat'), {})
+    assert.equal(resolved.downloads[0].url, 'https://github.com/Lumen-Connection/lumenchat/releases')
     assert.equal(resolved.downloads[0].file, null)
     assert.deepEqual(resolved.files, [])
   })
@@ -99,8 +99,9 @@ describe('detectPlatform', () => {
 })
 
 describe('lumenApps', () => {
-  test('slugs are unique and icons exist', () => {
-    assert.equal(new Set(lumenApps.map((a) => a.slug)).size, lumenApps.length)
+  test('slugs, including former ones, are unique and icons exist', () => {
+    const slugs = lumenApps.flatMap((a) => [a.slug, ...(a.formerSlugs ?? [])])
+    assert.equal(new Set(slugs).size, slugs.length)
     for (const a of lumenApps) assert.ok(existsSync(`public${a.icon}`), a.icon)
   })
 })

@@ -22,7 +22,11 @@ export type LumenApp = {
   slug: string
   name: string
   icon: string
+  /** Slugs de nomes anteriores, mantidos como âncoras na página. */
+  formerSlugs?: string[]
   description: Localized<string>
+  /** Aviso curto sobre o app, como uma troca de nome. */
+  note?: Localized<string>
   features: Localized<string[]>
   /** O que a pessoa precisa ter para o app funcionar. */
   requirements: Localized<string>
@@ -38,63 +42,42 @@ const ANDROID = [/arm64-v8a.*\.apk$/i, /universal.*\.apk$/i, /\.apk$/i]
 
 export const lumenApps: LumenApp[] = [
   {
-    slug: 'lumen-stream',
-    name: 'Lumen Stream',
-    icon: '/images/apps/lumen-stream.webp',
+    slug: 'volumen',
+    // Âncoras antigas (#lumen-stream, #lumen-music) continuam levando a ele.
+    formerSlugs: ['lumen-stream', 'lumen-music'],
+    name: 'Volumen',
+    icon: '/images/apps/volumen.svg',
     description: {
-      pt: 'Cole um link, escolha o formato e o vídeo ou áudio vai para uma biblioteca no seu aparelho.',
-      en: 'Paste a link, pick a format, and the video or audio goes into a library on your device.',
+      pt: 'Baixe, organize e ouça. Vídeos, músicas e playlists num app só, no computador e no celular.',
+      en: 'Download, organize and listen. Videos, music and playlists in one app, on your computer and your phone.',
+    },
+    note: {
+      pt: 'É o novo nome do Lumen Stream, agora com tudo o que o Lumen Music fazia. No computador, ele traz a biblioteca, as playlists e as curtidas do Lumen Music na primeira vez que abre.',
+      en: 'It is the new name of Lumen Stream, now with everything Lumen Music did. On your computer, it brings over your Lumen Music library, playlists and likes the first time it opens.',
     },
     features: {
       pt: [
-        'Baixa vídeo, áudio, legendas e playlists inteiras',
-        'Retoma a fila de downloads de onde parou',
-        'Não coleta dados: o histórico fica só com você',
+        'Baixa vídeo, áudio, legendas e playlists de qualquer site que o yt-dlp aceita',
+        'Toca suas músicas com playlists, fila e player em tela cheia',
+        'Sincroniza o celular com o computador pela sua rede Wi-Fi',
+        '48 temas, claros e escuros, e a cor de destaque que você quiser',
       ],
       en: [
-        'Downloads video, audio, subtitles and full playlists',
-        'Picks the download queue up where it stopped',
-        'Collects no data: your history stays with you',
+        'Downloads video, audio, subtitles and playlists from any site yt-dlp supports',
+        'Plays your music with playlists, a queue and a full-screen player',
+        'Syncs your phone with your computer over your own Wi-Fi',
+        '48 themes, light and dark, and any accent colour you like',
       ],
     },
     requirements: {
-      pt: 'no PC, Windows 10 ou mais recente e o Visual C++ 2015–2022 x64.',
-      en: 'on PC, Windows 10 or later and Visual C++ 2015–2022 x64.',
+      pt: 'no PC, Windows 10 ou mais recente e o Visual C++ 2015–2022 x64; no celular, Android 8 ou mais recente.',
+      en: 'on PC, Windows 10 or later and Visual C++ 2015–2022 x64; on your phone, Android 8 or later.',
     },
     license: 'AGPL-3.0',
+    // Os repositórios mantiveram o nome antigo para as atualizações não quebrarem.
     builds: [
       { platform: 'windows', repo: 'lumen-stream', assets: WINDOWS },
       { platform: 'android', repo: 'lumen-stream-mobile', assets: ANDROID },
-    ],
-  },
-  {
-    slug: 'lumen-music',
-    name: 'Lumen Music',
-    icon: '/images/apps/lumen-music.webp',
-    description: {
-      pt: 'Player para as músicas que estão no seu computador e no seu celular, com a mesma biblioteca nos dois.',
-      en: 'A player for the music on your computer and your phone, with the same library on both.',
-    },
-    features: {
-      pt: [
-        'Sincroniza o celular com o PC pelo Wi-Fi de casa',
-        'Importa playlists do Spotify e do YouTube',
-        'Seis paletas de cor, em tema claro, escuro ou de alto contraste',
-      ],
-      en: [
-        'Syncs your phone with your PC over home Wi-Fi',
-        'Imports Spotify and YouTube playlists',
-        'Six color palettes in light, dark or high contrast',
-      ],
-    },
-    requirements: {
-      pt: 'no PC, Windows 10 ou mais recente, de 64 bits.',
-      en: 'on PC, 64-bit Windows 10 or later.',
-    },
-    license: 'AGPL-3.0 (Windows), GPL-3.0 (Android)',
-    builds: [
-      { platform: 'windows', repo: 'lumen-music', assets: WINDOWS },
-      { platform: 'android', repo: 'lumen-music-mobile', assets: ANDROID },
     ],
   },
   {

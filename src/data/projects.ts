@@ -136,16 +136,16 @@ export const projects: Project[] = [
     items: [
       {
         id: 1,
-        title: 'Lumen Music',
+        title: 'Volumen',
         description:
-          'Reprodutor de áudio desktop leve e elegante para Windows, desenvolvido em C++17 com Qt 6. Biblioteca local com playlists e capas, fila estilo Spotify, sistema de curtidas, edição de metadados, 6 temas personalizáveis e persistência em SQLite — tudo offline e sem cadastro',
+          'Baixe, organize e ouça: vídeos, músicas e playlists num app só, no computador e no celular. No Windows é nativo em Rust, com download de qualquer site que o yt-dlp aceita, biblioteca, player e 48 temas; no Android, em Kotlin. Os dois se sincronizam pelo seu Wi-Fi, sem conta e sem rastreamento',
         description_en:
-          'Lightweight and elegant native Windows audio player, built in C++17 with Qt 6. Local library with playlists and covers, Spotify-style queue, likes, metadata editing, 6 customizable themes and SQLite persistence — all offline, no account required',
-        url: 'https://github.com/Lumen-Connection/lumen-music',
-        downloadUrl: '/api/download/lumen-music',
-        image: '/images/projects/software/LumenMusic-Banner.webp',
-        desktopOnly: true,
-        subcategory: 'C++',
+          'Download, organize and listen: videos, music and playlists in one app, on your computer and your phone. On Windows it is native Rust, downloading from any site yt-dlp supports, with a library, a player and 48 themes; on Android it is Kotlin. The two sync over your own Wi-Fi, with no account and no tracking',
+        url: 'https://github.com/Lumen-Connection/lumen-stream',
+        downloadUrl: '/api/download/volumen',
+        image: '/images/projects/software/volumen-inicio.webp',
+        subcategory: 'Rust',
+        tags: ['Kotlin'],
       },
       {
         id: 2,
@@ -158,19 +158,6 @@ export const projects: Project[] = [
         downloadUrl: '/api/download/lumen-chat',
         image: '/images/projects/software/LumenChat-Banner.webp',
         desktopOnly: true,
-        subcategory: 'Rust',
-      },
-      {
-        id: 3,
-        title: 'Lumen Stream',
-        description:
-          'Um só lugar para baixar e converter suas mídias: o Lumen Stream centraliza downloads e conversões de formato, sem depender de vários sites diferentes a cada arquivo',
-        description_en:
-          'One place to download and convert your media: Lumen Stream centralizes downloads and format conversions, with no need to juggle several different sites for every file',
-        url: 'https://github.com/Lumen-Connection/lumen-stream',
-        downloadUrl: '/api/download/lumen-stream',
-        image: '/images/projects/branding/lumen-stream/lumen-stream-final.png',
-        imageFit: 'contain',
         subcategory: 'Rust',
       },
     ],
@@ -356,13 +343,21 @@ export const projects: Project[] = [
       },
       {
         id: 3,
-        title: 'Lumen Music — Banner',
+        title: 'Volumen — Identidade Visual',
+        title_en: 'Volumen — Visual Identity',
         description:
-          'Banner de identidade visual do Lumen Music — reprodutor de áudio desktop nativo para Windows',
+          'Marca do Volumen, o app que juntou o Lumen Stream e o Lumen Music. O nome guarda Lumen inteiro e, em latim, quer dizer rolo, as voltas de uma serpente. O símbolo é uma cobra inspirada no Boitatá, enrolada no que é seu, em turquesa sobre preto, com letreiro próprio e peças para loja, GitHub e redes.',
         description_en:
-          'Visual identity banner for Lumen Music — the native Windows desktop audio player',
-        image: '/images/projects/software/LumenMusic-Banner.webp',
-        gallery: ['/images/projects/software/LumenMusic-Banner.webp'],
+          'Brand for Volumen, the app that merged Lumen Stream and Lumen Music. The name holds the whole of Lumen and, in Latin, means a scroll, the coils of a snake. The symbol is a snake inspired by the Boitatá, coiled around what is yours, in turquoise on black, with its own lettering and pieces for the store, GitHub and social media.',
+        image: '/images/projects/branding/volumen/volumen-capa.webp',
+        imageFit: 'contain',
+        gallery: [
+          '/images/projects/branding/volumen/volumen-capa.webp',
+          '/images/projects/branding/volumen/volumen-novo-nome.webp',
+          '/images/projects/branding/volumen/volumen-muda-de-pele.webp',
+          '/images/projects/branding/volumen/volumen-story.webp',
+          '/images/projects/branding/volumen/volumen-loja.webp',
+        ],
         subcategory: 'Branding',
         subcategory_en: 'Branding',
       },
@@ -390,69 +385,6 @@ export const projects: Project[] = [
         ],
         subcategory: 'Branding',
         subcategory_en: 'Branding',
-      },
-      {
-        id: 6,
-        title: 'Lumen Stream — Evolução da Marca',
-        title_en: 'Lumen Stream — Brand Evolution',
-        description:
-          'A identidade visual do Lumen Stream em ordem cronológica: do conceito inicial como "Lumen Downloader" até a logo oficial refinada.',
-        description_en:
-          'The visual identity of Lumen Stream in chronological order: from its initial concept as "Lumen Downloader" to the refined official logo.',
-        image: '/images/projects/branding/lumen-stream/lumen-stream-final.png',
-        imageFit: 'contain',
-        subcategory: 'Branding',
-        subcategory_en: 'Branding',
-        timeline: [
-          {
-            step: '1',
-            title: 'Conceito inicial — Lumen Downloader',
-            title_en: 'Initial concept — Lumen Downloader',
-            description:
-              'O projeto nasceu com o nome Lumen Downloader. Esse primeiro conceito girava em torno da ideia de baixar mídia: um losango abrigando uma seta de download em azul-ciano, ao lado do logotipo. Foi o ponto de partida que definiu o símbolo em losango e a linguagem visual da identidade.',
-            description_en:
-              'The project was born under the name Lumen Downloader. This first concept revolved around downloading media: a diamond holding a cyan download arrow, next to the wordmark. It was the starting point that established the diamond symbol and the visual language of the identity.',
-            images: ['/images/projects/branding/lumen-stream/lumen-downloader-full.png'],
-          },
-          {
-            step: '1.1',
-            title: 'Detalhes da logo Lumen Downloader',
-            title_en: 'Lumen Downloader logo details',
-            description:
-              'Variações e aplicações da marca Lumen Downloader: o logotipo isolado, o símbolo em losango sozinho e versões em alta resolução para fundos claros e escuros. Esses estudos refinaram proporção, contraste e legibilidade do conjunto.',
-            description_en:
-              'Variations and applications of the Lumen Downloader brand: the isolated wordmark, the diamond symbol on its own, and high-resolution versions for light and dark backgrounds. These studies refined the proportion, contrast and legibility of the set.',
-            images: [
-              '/images/projects/branding/lumen-stream/lumen-downloader-wordmark.png',
-              '/images/projects/branding/lumen-stream/lumen-downloader-icon.png',
-              '/images/projects/branding/lumen-stream/lumen-downloader-full.jpg',
-              '/images/projects/branding/lumen-stream/lumen-downloader-icon.jpg',
-            ],
-          },
-          {
-            step: '2',
-            title: 'Rebranding para Lumen Stream',
-            title_en: 'Rebranding to Lumen Stream',
-            description:
-              'Com a decisão de reposicionar o produto, o nome mudou para Lumen Stream e a marca foi reformulada. Partindo de um mockup inicial monocromático do símbolo, a seta de download deu lugar a um botão de play dentro de uma engrenagem e a paleta migrou do azul para o laranja da Lumen Connection, mantendo o losango como fio condutor.',
-            description_en:
-              'As the product was repositioned, the name changed to Lumen Stream and the brand was reworked. Starting from an initial monochrome mockup of the symbol, the download arrow gave way to a play button inside a gear and the palette moved from blue to the Lumen Connection orange, keeping the diamond as the common thread.',
-            images: [
-              '/images/projects/branding/lumen-stream/lumen-stream-rebrand-mockup.png',
-              '/images/projects/branding/lumen-stream/lumen-stream-rebrand.png',
-            ],
-          },
-          {
-            step: '3',
-            title: 'Refinamento final',
-            title_en: 'Final refinement',
-            description:
-              'A versão final simplificou o símbolo: as setas de rotação foram removidas, deixando a engrenagem com o play centralizada no losango. O resultado é a logo oficial da Lumen Stream — mais limpa, equilibrada e pronta para aplicação em qualquer contexto digital.',
-            description_en:
-              'The final version simplified the symbol: the rotating arrows were removed, leaving the gear-and-play centered inside the diamond. The result is the official Lumen Stream logo — cleaner, balanced and ready for any digital context.',
-            images: ['/images/projects/branding/lumen-stream/lumen-stream-final.png'],
-          },
-        ],
       },
       {
         id: 7,

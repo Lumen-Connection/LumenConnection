@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { detectPlatform } from '@/lib/platform'
 
-type AppKey = 'lumen-music' | 'lumen-chat' | 'lumen-stream'
+type AppKey = 'lumen-music' | 'lumen-chat' | 'lumen-stream' | 'volumen'
 
 type AppConfig = {
   owner: string
@@ -26,10 +27,21 @@ const APPS: Record<AppKey, AppConfig> = {
       names.find((n) => /\.7z$/i.test(n)) ??
       names.find((n) => /\.zip$/i.test(n)),
   },
+  // O Volumen é o Lumen Stream 2.0; o repositório manteve o nome. A release traz
+  // também LumenStream-Setup, cópia que só a atualização da 1.x procura.
+  volumen: {
+    owner: 'Lumen-Connection',
+    repo: 'lumen-stream',
+    pickAsset: (names) =>
+      names.find((n) => /^volumen-setup.*\.exe$/i.test(n)) ??
+      names.find((n) => /setup.*\.exe$/i.test(n)) ??
+      names.find((n) => /\.zip$/i.test(n)),
+  },
   'lumen-stream': {
     owner: 'Lumen-Connection',
     repo: 'lumen-stream',
     pickAsset: (names) =>
+      names.find((n) => /^volumen-setup.*\.exe$/i.test(n)) ??
       names.find((n) => /setup.*\.exe$/i.test(n)) ??
       names.find((n) => /\.exe$/i.test(n)) ??
       names.find((n) => /\.msi$/i.test(n)) ??
@@ -42,12 +54,23 @@ export const revalidate = 600
 
 type GithubAsset = { name: string; browser_download_url: string }
 
+/** No celular, o Volumen baixa o APK do repositório do Android. */
+const VOLUMEN_ANDROID: AppConfig = {
+  owner: 'Lumen-Connection',
+  repo: 'lumen-stream-mobile',
+  pickAsset: (names) =>
+    names.find((n) => /arm64.*\.apk$/i.test(n)) ?? names.find((n) => /universal.*\.apk$/i.test(n)),
+}
+
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ app: string }> },
 ) {
   const { app } = await context.params
-  const config = APPS[app as AppKey]
+  const config =
+    app === 'volumen' && detectPlatform(request.headers.get('user-agent')) === 'android'
+      ? VOLUMEN_ANDROID
+      : APPS[app as AppKey]
 
   if (!config) {
     return NextResponse.json({ error: 'Unknown app' }, { status: 404 })

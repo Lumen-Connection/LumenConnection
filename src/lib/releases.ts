@@ -105,11 +105,13 @@ async function fetchRelease(repo: string): Promise<GithubRelease | null> {
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
 
   try {
-    const res = await fetch(`${API_URL}/${repo}/releases?per_page=10`, {
+    // As 5 mais recentes bastam para achar uma estável (ou a prévia, se não houver).
+    const res = await fetch(`${API_URL}/${repo}/releases?per_page=5`, {
       headers,
       signal: AbortSignal.timeout(5000),
-      // 1 h: sem GITHUB_TOKEN o limite da API é de 60 consultas por hora.
-      next: { revalidate: 3600 },
+      // 10 min: uma release nova aparece logo. São 5 repositórios, ou 30 consultas
+      // por hora, dentro das 60 que a API permite sem GITHUB_TOKEN.
+      next: { revalidate: 600 },
     })
     if (!res.ok) return null
     return pickRelease((await res.json()) as GithubRelease[])

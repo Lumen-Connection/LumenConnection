@@ -217,7 +217,7 @@ export const SERVICES_SEO: ServiceSeo[] = [
         {
           heading: 'Software que criamos e mantemos',
           body: [
-            'O Lumen Music é um reprodutor de áudio desktop para Windows, feito em C++17 com Qt 6: biblioteca local com playlists, fila estilo Spotify, edição de metadados e seis temas personalizáveis, tudo funcionando offline. O Lumen Chat, escrito em Rust, é um cliente de IA nativo que conecta a dezenas de modelos de linguagem com armazenamento seguro de chaves. Os dois estão disponíveis para download gratuito no nosso site.',
+            'O Volumen baixa, organiza e toca vídeos e músicas: no Windows é nativo em Rust, com biblioteca, playlists, player e 48 temas; no Android, em Kotlin, e os dois se sincronizam pelo Wi-Fi de casa, sem conta e sem rastreamento. O Lumen Chat, escrito em Rust, é um cliente de IA nativo que conecta a dezenas de modelos de linguagem com armazenamento seguro de chaves. Volumen e Lumen Chat estão disponíveis para download gratuito no nosso site.',
             'Aplicamos essa mesma engenharia no software da sua empresa: atenção ao consumo de memória, à velocidade e ao polimento da interface.',
           ],
         },
@@ -273,7 +273,7 @@ export const SERVICES_SEO: ServiceSeo[] = [
         {
           heading: 'Software we build and maintain',
           body: [
-            'Lumen Music is a native Windows desktop audio player built in C++17 with Qt 6: local library with playlists, a Spotify-style queue, metadata editing and six customizable themes, all working offline. Lumen Chat, written in Rust, is a native AI client that connects to dozens of language models with secure key storage. Both are available as free downloads on our site.',
+            'Volumen downloads, organizes and plays videos and music: on Windows it is native Rust, with a library, playlists, a player and 48 themes; on Android it is Kotlin, and the two sync over your home Wi-Fi, with no account and no tracking. Lumen Chat, written in Rust, is a native AI client that connects to dozens of language models with secure key storage. Volumen and Lumen Chat are both free to download from our site.',
             'We bring that same engineering to your company’s software: attention to memory use, speed and interface polish.',
           ],
         },

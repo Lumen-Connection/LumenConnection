@@ -51,54 +51,66 @@ const ALL_VIEW_GROUP_LIMIT = 2
 
 type GridEntry =
   | { kind: 'item'; item: ProjectItem }
-  | { kind: 'more'; subcategory: string; hidden: number; total: number; preview: string }
+  | { kind: 'more'; subcategory: string; hidden: number; total: number; previews: string[] }
 
-const MoreItemsCard = memo(function MoreItemsCard({ label, hidden, total, preview, color, index, onClick }: {
+/** Casca comum dos cards da grade: a arte em cima, sem nada por cima dela, e o texto embaixo. */
+const CARD_SHELL =
+  'relative flex h-full w-full flex-col overflow-hidden border border-white/10 bg-[#0d0d0d] text-left transition-colors hover:border-white/30'
+
+/**
+ * Estica a área clicável do link/botão do título até as bordas do card. Assim
+ * o card inteiro responde ao clique, mas o leitor de tela e o teclado
+ * encontram um único controle.
+ */
+const STRETCHED =
+  "text-left after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-orange-400"
+
+const MoreItemsCard = memo(function MoreItemsCard({ label, hidden, total, previews, index, onClick }: {
   label: string
   hidden: number
   total: number
-  preview: string
-  color: string
+  previews: string[]
   index: number
   onClick: () => void
 }) {
   const { t } = useTranslation()
+  const thumbs = previews.slice(0, 4)
   return (
-    <m.button
-      type="button"
-      onClick={onClick}
-      className="relative overflow-hidden group h-[240px] sm:h-[260px] md:h-[280px] w-full border border-dashed border-white/20 hover:border-white/40 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+    <m.div
+      className={`group ${CARD_SHELL}`}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.08 }}
-      aria-label={`${t('projects.seeAll')} · ${label} (${total})`}
     >
-      {hasMedia(preview) && !isVideoSource(preview) && (
-        <Image
-          src={preview}
-          alt=""
-          aria-hidden="true"
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover opacity-25 blur-[2px] transition-all duration-500 group-hover:opacity-35 group-hover:scale-105"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/40" />
-      <div className="relative z-10 h-full flex flex-col items-center justify-center text-center p-5">
-        <span className="text-5xl sm:text-6xl font-bold leading-none tracking-tight" style={{ color }}>
-          +{hidden}
-        </span>
-        <span className="mt-2 text-[10px] font-medium tracking-[0.25em] uppercase text-white/70">
-          {t('projects.moreIn')} {label}
-        </span>
-        <span className="relative mt-5 inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/20 text-white text-[10px] font-semibold tracking-[0.18em] uppercase group-hover:bg-white group-hover:text-black transition-colors">
-          <CornerBrackets />
-          {t('projects.seeAll')} · {total}
-          <ArrowRight aria-hidden="true" className="w-3 h-3 transition-transform group-hover:translate-x-1" />
-        </span>
+      <div className="grid aspect-video w-full shrink-0 auto-rows-fr grid-cols-2 gap-px overflow-hidden bg-white/10">
+        {thumbs.map((src, i) => (
+          <div key={src} className={`relative overflow-hidden bg-black ${thumbs.length % 2 === 1 && i === 0 ? 'col-span-2' : ''}`}>
+            <Image
+              src={src}
+              alt=""
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover"
+            />
+          </div>
+        ))}
       </div>
-    </m.button>
+      <div className="flex flex-1 flex-col p-5">
+        <h4 className="font-semibold leading-snug tracking-tight text-white">
+          <button type="button" onClick={onClick} className={STRETCHED}>
+            +{hidden} {t('projects.moreIn')} {label}
+          </button>
+        </h4>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs">
+          <span className="inline-flex items-center gap-2 font-medium text-orange-400 group-hover:text-orange-300">
+            {t('projects.seeAll')}
+            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 motion-reduce:transform-none" />
+          </span>
+          <span className="tabular-nums text-white/65">{total}</span>
+        </div>
+      </div>
+    </m.div>
   )
 })
 
@@ -187,7 +199,7 @@ const ItemCard = memo(function ItemCard({ item, index }: { item: ProjectItem; in
   const hasGallery = !!(item.gallery && item.gallery.length > 0)
   const hasTimeline = !!(item.timeline && item.timeline.length > 0)
   const hasVideo = hasMedia(item.videoUrl)
-  const interactive = hasGallery || hasTimeline || hasVideo
+  const isPortrait = item.imageOrientation === 'portrait'
 
   const openOverlay = () => {
     if (hasVideo) setShowVideo(true)
@@ -202,80 +214,103 @@ const ItemCard = memo(function ItemCard({ item, index }: { item: ProjectItem; in
     }
   }
 
-  const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!interactive) return
-    const target = e.target as HTMLElement
-    if (target.closest('a, button')) return
-    openOverlay()
-  }
+  // Ação única do card. Itens com download ficam de fora: têm dois botões
+  // próprios, e um clique na arte não deve baixar um arquivo sem querer.
+  const action = item.downloadUrl
+    ? null
+    : hasVideo
+      ? { label: t('item.watch'), aria: t('item.watchAria'), Icon: Play, meta: '' }
+      : item.url
+        ? { label: t('item.viewProject'), aria: t('item.viewAria'), Icon: ExternalLink, meta: '', href: item.url }
+        : hasTimeline
+          ? { label: t('item.viewTimeline'), aria: t('item.openTimelineAria'), Icon: History, meta: `${item.timeline!.length} ${t('item.steps')}` }
+          : hasGallery && item.gallery!.length > 1
+            ? { label: t('item.viewGalleryLong'), aria: t('item.openGalleryAria'), Icon: Images, meta: `${item.gallery!.length} ${t('item.images')}` }
+            : hasGallery
+              ? { label: t('item.enlarge'), aria: t('item.enlargeAria'), Icon: ZoomIn, meta: '' }
+              : null
 
-  const handleCardKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!interactive) return
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      openOverlay()
-    }
-  }
+  const mediaMotion = 'transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none'
 
   return (
     <>
     <m.div
-      className={`relative overflow-hidden group h-[240px] sm:h-[260px] md:h-[280px] w-full border border-white/10 hover:border-white/25 transition-colors ${interactive ? 'cursor-pointer' : ''}`}
+      className={`group ${CARD_SHELL}`}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.08 }}
-      onClick={handleCardClick}
-      onKeyDown={handleCardKey}
-      role={interactive ? 'button' : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      aria-haspopup={interactive ? 'dialog' : undefined}
-      aria-label={
-        hasVideo
-          ? `${t('item.watchAria')} ${itemTitle}`
-          : hasTimeline
-          ? `${t('item.openTimelineAria')} ${itemTitle}`
-          : hasGallery
-            ? `${t('item.openGalleryAria')} ${itemTitle}`
-            : undefined
-      }
     >
       {itemHasMedia && (
-        isVideo ? (
-          <LazyVideo
-            src={item.image}
-            poster={item.poster}
-            aria-label={`Demonstração visual de ${itemTitle}`}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <Image
-            src={item.image}
-            alt={itemTitle}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className={`transition-transform duration-500 ${
-              isContain ? 'object-contain p-6 group-hover:scale-[1.02]' : 'object-cover group-hover:scale-105'
-            }`}
-          />
-        )
+        <div className={`relative w-full shrink-0 overflow-hidden bg-black ${isPortrait ? 'aspect-[4/5]' : 'aspect-video'}`}>
+          {isVideo ? (
+            <LazyVideo
+              src={item.image}
+              poster={item.poster}
+              aria-label={`${t('item.demoVisual')} ${itemTitle}`}
+              className={`absolute inset-0 h-full w-full object-cover ${mediaMotion}`}
+            />
+          ) : (
+            <Image
+              src={item.image}
+              alt={itemTitle}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className={`${isContain ? 'object-contain' : 'object-cover'} ${mediaMotion}`}
+            />
+          )}
+        </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-      <div className={`relative z-10 h-full flex flex-col p-5 ${itemHasMedia ? 'justify-end' : 'justify-center items-center text-center'}`}>
-        <h4 className="text-white font-semibold mb-1.5 leading-tight tracking-tight">{itemTitle}</h4>
-        <p className="text-white/60 text-xs line-clamp-2 mb-3 leading-relaxed">{itemDescription}</p>
-        {item.downloadUrl ? (
-          <div className="flex flex-wrap items-center gap-2">
+      <div className={`flex flex-1 flex-col p-5 ${itemHasMedia ? '' : 'min-h-[240px] items-center justify-center text-center'}`}>
+        <h4 className="font-semibold leading-snug tracking-tight text-white">
+          {action?.href ? (
+            <a
+              href={sanitizeUrl(action.href)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${action.aria} ${itemTitle}`}
+              className={STRETCHED}
+            >
+              {itemTitle}
+            </a>
+          ) : action ? (
+            <button
+              type="button"
+              onClick={openOverlay}
+              aria-haspopup="dialog"
+              aria-label={`${action.aria} ${itemTitle}`}
+              className={STRETCHED}
+            >
+              {itemTitle}
+            </button>
+          ) : (
+            itemTitle
+          )}
+        </h4>
+        {itemDescription !== itemTitle && (
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/70">{itemDescription}</p>
+        )}
+        {action && (
+          <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs" aria-hidden="true">
+            <span className="inline-flex items-center gap-2 font-medium text-orange-400 group-hover:text-orange-300">
+              <action.Icon className="h-3.5 w-3.5 shrink-0" />
+              {action.label}
+            </span>
+            {action.meta && <span className="tabular-nums text-white/65">{action.meta}</span>}
+          </div>
+        )}
+        {item.downloadUrl && (
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
             <a
               href={sanitizeUrl(item.downloadUrl)}
               target="_blank"
               rel="noopener noreferrer"
               download
               onClick={handleDownloadClick}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-orange-500 hover:bg-orange-400 text-black text-[10px] font-semibold tracking-[0.18em] uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              className="inline-flex min-h-9 items-center gap-2 bg-orange-500 px-3.5 text-xs font-semibold text-black transition-colors hover:bg-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               aria-label={`${t('item.downloadAria')} ${itemTitle}`}
             >
-              <Download aria-hidden="true" className="w-3.5 h-3.5" />
+              <Download aria-hidden="true" className="h-3.5 w-3.5" />
               {t('item.download')}
             </a>
             {item.url && (
@@ -283,73 +318,15 @@ const ItemCard = memo(function ItemCard({ item, index }: { item: ProjectItem; in
                 href={sanitizeUrl(item.url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/15 text-white/85 hover:text-white hover:border-white/35 text-[10px] font-medium tracking-[0.18em] uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                className="inline-flex min-h-9 items-center gap-2 border border-white/20 px-3.5 text-xs font-medium text-white/85 transition-colors hover:border-white/40 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
                 aria-label={`${t('item.openSourceAria')} ${itemTitle}`}
               >
-                <CornerBrackets />
-                <Code2 aria-hidden="true" className="w-3.5 h-3.5" />
+                <Code2 aria-hidden="true" className="h-3.5 w-3.5" />
                 {t('item.openSource')}
               </a>
             )}
           </div>
-        ) : hasVideo ? (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setShowVideo(true) }}
-            className="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 max-w-full bg-orange-500 hover:bg-orange-400 text-black text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-            aria-haspopup="dialog"
-            aria-label={`${t('item.watchAria')} ${itemTitle}`}
-          >
-            <Play aria-hidden="true" className="w-3.5 h-3.5 shrink-0 fill-current" />
-            {t('item.watch')}
-          </button>
-        ) : item.url ? (
-          <a
-            href={sanitizeUrl(item.url)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[10px] font-medium tracking-[0.2em] uppercase text-orange-400 hover:text-orange-300 transition-colors"
-          >
-            {t('item.viewProject')} <ExternalLink aria-hidden="true" className="w-3 h-3" />
-          </a>
-        ) : hasTimeline ? (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setShowTimeline(true) }}
-            className="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 max-w-full bg-orange-500 hover:bg-orange-400 text-black text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-            aria-haspopup="dialog"
-            aria-label={`${t('item.openTimelineAria')} ${itemTitle}`}
-          >
-            <History aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
-            <span className="sm:hidden">{t('item.viewTimelineShort')}</span>
-            <span className="hidden sm:inline">{t('item.viewTimeline')} · {item.timeline!.length}</span>
-          </button>
-        ) : hasGallery ? (
-          item.gallery!.length === 1 ? (
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); setShowGallery(true) }}
-              className="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 max-w-full bg-orange-500 hover:bg-orange-400 text-black text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-              aria-haspopup="dialog"
-              aria-label={`${t('item.enlargeAria')} ${itemTitle}`}
-            >
-              <ZoomIn aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
-              {t('item.enlarge')}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); setShowGallery(true) }}
-              className="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 max-w-full bg-orange-500 hover:bg-orange-400 text-black text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-              aria-haspopup="dialog"
-              aria-label={`${t('item.openGalleryAria')} ${itemTitle}`}
-            >
-              <Images aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
-              <span className="sm:hidden">{t('item.viewGalleryShort')} · {item.gallery!.length}</span>
-              <span className="hidden sm:inline">{t('item.viewGalleryLong')} · {item.gallery!.length} {t('item.pages')}</span>
-            </button>
-          )
-        ) : null}
+        )}
       </div>
     </m.div>
     {showDesktopWarn && (
@@ -450,7 +427,12 @@ export function ProjectsSection({ pendingCategory, viewAllTrigger }: { pendingCa
     shownPerGroup.set(sub, shown)
     if (shown <= ALL_VIEW_GROUP_LIMIT) gridEntries.push({ kind: 'item', item })
     else if (shown === ALL_VIEW_GROUP_LIMIT + 1) {
-      gridEntries.push({ kind: 'more', subcategory: sub, hidden: total - ALL_VIEW_GROUP_LIMIT, total, preview: item.image })
+      const previews = visibleItems
+        .filter((i) => i.subcategory === sub)
+        .slice(ALL_VIEW_GROUP_LIMIT)
+        .map((i) => (isVideoSource(i.image) ? i.poster : i.image))
+        .filter((src): src is string => hasMedia(src))
+      gridEntries.push({ kind: 'more', subcategory: sub, hidden: total - ALL_VIEW_GROUP_LIMIT, total, previews })
     }
   }
 
@@ -667,8 +649,7 @@ export function ProjectsSection({ pendingCategory, viewAllTrigger }: { pendingCa
                           label={subcategoryLabel(entry.subcategory)}
                           hidden={entry.hidden}
                           total={entry.total}
-                          preview={entry.preview}
-                          color={activeProject.color}
+                          previews={entry.previews}
                           index={index}
                           onClick={() => {
                             setActiveSubcategory(entry.subcategory)

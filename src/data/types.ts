@@ -24,6 +24,8 @@ export type ProjectItem = {
    * 'contain' mostra a imagem inteira sem cortes (ideal para logos).
    */
   imageFit?: 'cover' | 'contain'
+  /** Moldura da capa no card: 'landscape' (16:9, padrão) ou 'portrait' (4:5, para posters). */
+  imageOrientation?: 'landscape' | 'portrait'
   /** Poster exibido enquanto o vídeo (quando image é vídeo) não é carregado. */
   poster?: string
   url?: string

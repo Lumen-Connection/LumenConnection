@@ -27,12 +27,6 @@ const nextConfig: NextConfig = {
       },
     ]
   },
-  async rewrites() {
-    return [
-      { source: '/vice-player', destination: '/vice-player/index.html' },
-      { source: '/vice-player/', destination: '/vice-player/index.html' },
-    ]
-  },
 };
 
 export default nextConfig;

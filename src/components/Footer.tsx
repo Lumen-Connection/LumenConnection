@@ -1,6 +1,5 @@
 'use client'
 
-import { HiddenViceTrigger } from '@/components/secret/HiddenViceTrigger'
 import { CornerBrackets } from '@/components/ui/corner-brackets'
 import { CONTACT, buildMailtoUrl, buildWhatsAppUrl } from '@/lib/contact'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -135,7 +134,6 @@ export function Footer() {
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-5">
             <p className="text-white/90 text-xs tracking-wider inline-flex items-center gap-2">
               {t('footer.copyright')}
-              <HiddenViceTrigger />
             </p>
             <a
               href={locale === 'en' ? '/en/cookie-policy' : '/politica-de-cookies'}

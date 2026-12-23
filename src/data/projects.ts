@@ -16,20 +16,8 @@ const STATS_EN = 'Projects completed'
 const COMING_SOON_PT = 'Em breve'
 const COMING_SOON_EN = 'Coming soon'
 
-/** Ferramentas usadas nos vídeos do Farejador IA e do Next Station. */
+/** Ferramentas usadas nos vídeos do Farejador IA e do Natal do Queridas Compras. */
 const CRAFT_TOOLS = ['FilmCraft', 'EffectCraft']
-
-/** Shorts do canal Next Station Games, do mais recente ao mais antigo. */
-const NEXT_STATION_SHORTS = [
-  { youtubeId: '13SIX5O3dTY', slug: 'ps5-switch-2-desbloqueados', title: 'PS5 e Switch 2 desbloqueados!', title_en: 'PS5 and Switch 2 unlocked!' },
-  { youtubeId: 'W2Q0X6PCu9s', slug: 'spider-man-3', title: "Marvel's Spider-Man 3 vai surpreender?", title_en: "Will Marvel's Spider-Man 3 surprise us?" },
-  { youtubeId: 'J6v81uB37po', slug: 'zelda-1998-vs-2026', title: 'Comparação Zelda 1998 vs 2026', title_en: 'Zelda 1998 vs 2026 comparison' },
-  { youtubeId: '7RaekibWjAo', slug: 'zelda-ocarina-remake', title: 'O remake mudou tudo em Zelda: Ocarina of Time', title_en: 'The remake changed everything in Zelda: Ocarina of Time' },
-  { youtubeId: 'zVwHgfTXoVs', slug: 'phantom-blade-zero', title: 'Phantom Blade Zero superou Nioh 3 e Onimusha?', title_en: 'Did Phantom Blade Zero beat Nioh 3 and Onimusha?' },
-  { youtubeId: 'LPCWDOQsUUI', slug: 'mapa-gta-6', title: 'A imensidão do mapa de GTA 6', title_en: 'The sheer size of the GTA 6 map' },
-  { youtubeId: 'sXRxXLnycAY', slug: 'gta-6-210gb', title: 'GTA 6 com 210 GB!', title_en: 'GTA 6 at 210 GB!' },
-  { youtubeId: 'q2inT6Z8S1s', slug: 'dualsense-prism', title: 'Novos DualSense Prism anunciados pela PlayStation', title_en: 'New DualSense Prism controllers announced by PlayStation' },
-]
 
 export const projects: Project[] = [
   {
@@ -277,19 +265,47 @@ export const projects: Project[] = [
         subcategory: 'FilmCraft',
         tags: CRAFT_TOOLS,
       },
-      ...NEXT_STATION_SHORTS.map((short, i) => ({
-        id: 4 + i,
-        title: short.title,
-        title_en: short.title_en,
+      {
+        id: 12,
+        title: 'Queridas Compras — O ponto de partida',
+        title_en: 'Queridas Compras — The Starting Point',
         description:
-          'Short de notícias de games para o canal Next Station Games, produzido com FilmCraft e EffectCraft',
+          'Filme de 20 segundos em motion graphics para o Queridas Compras: um círculo que não sai do lugar vira xícara, moeda, relógio, bússola e planeta, no ritmo da trilha, até revelar a marca',
         description_en:
-          'Gaming news Short for the Next Station Games channel, produced with FilmCraft and EffectCraft',
-        image: `/images/projects/video-editing/next-station/${short.slug}.webp`,
-        url: `https://www.youtube.com/shorts/${short.youtubeId}`,
-        subcategory: 'Next Station',
+          '20-second motion graphics film for Queridas Compras: a circle that never leaves its place becomes a cup, a coin, a watch, a compass and a planet, in time with the soundtrack, until it reveals the brand',
+        image: '/images/projects/video-editing/ponto-de-partida.webp',
+        poster: '/videos/posters/ponto-de-partida.webp',
+        videoUrl: '/videos/projects/ponto-de-partida.webm',
+        subcategory: 'Motion Graphics',
+      },
+      {
+        id: 14,
+        title: 'Farisco — Comercial',
+        title_en: 'Farisco — Commercial',
+        description:
+          'Comercial vertical do Farisco, o assistente de compras do Queridas Compras: o cachorro da marca segue uma bolinha vermelha entre produtos flutuantes até encontrar a oferta. Cenas em Blender e títulos em EffectCraft',
+        description_en:
+          'Vertical commercial for Farisco, the Queridas Compras shopping assistant: the brand’s dog follows a red ball through floating products until it finds the deal. Scenes in Blender and titles in EffectCraft',
+        image: '/images/projects/3d/farisco.webp',
+        poster: '/videos/posters/farisco.webp',
+        videoUrl: '/videos/projects/farisco.webm',
+        subcategory: 'Motion Graphics',
+        tags: ['EffectCraft'],
+      },
+      {
+        id: 13,
+        title: 'Feliz Natal — Queridas Compras',
+        title_en: 'Merry Christmas — Queridas Compras',
+        description:
+          'Animação vertical de Natal para as redes do Queridas Compras, com vela, pinheiro e presentes em textura de papel recortado, produzida com FilmCraft e EffectCraft',
+        description_en:
+          'Vertical Christmas animation for Queridas Compras social media, with a candle, a pine tree and gifts in a cut-paper texture, produced with FilmCraft and EffectCraft',
+        image: '/images/projects/video-editing/feliz-natal-queridas-compras.webp',
+        poster: '/videos/posters/feliz-natal-queridas-compras.webp',
+        videoUrl: '/videos/projects/feliz-natal-queridas-compras.webm',
+        subcategory: 'Motion Graphics',
         tags: CRAFT_TOOLS,
-      })),
+      },
     ],
   },
   {
@@ -437,6 +453,43 @@ export const projects: Project[] = [
         subcategory: 'Branding',
         subcategory_en: 'Branding',
       },
+      {
+        id: 10,
+        title: 'BR Moda — Identidade Visual',
+        title_en: 'BR Moda — Visual Identity',
+        description:
+          'Logo e banners da BR Moda, loja de moda para a família toda no Queridas Compras. O "M" do nome virou a lapela de um paletó. Preto, creme e ocre vestem o banner da loja, o carrossel da home, o post do Instagram e o status do WhatsApp.',
+        description_en:
+          'Logo and banners for BR Moda, a fashion shop for the whole family on Queridas Compras. The "M" in the name became the lapels of a jacket. Black, cream and ochre dress the shop banner, the home carousel, the Instagram post and the WhatsApp status.',
+        image: '/images/projects/branding/BRModa/br-moda-capa.webp',
+        gallery: [
+          '/images/projects/branding/BRModa/br-moda-capa.webp',
+          '/images/projects/branding/BRModa/br-moda-avatar.webp',
+          '/images/projects/branding/BRModa/br-moda-logo-claro.webp',
+          '/images/projects/branding/BRModa/br-moda-banner-loja.webp',
+          '/images/projects/branding/BRModa/br-moda-carrossel.webp',
+          '/images/projects/branding/BRModa/br-moda-instagram.webp',
+          '/images/projects/branding/BRModa/br-moda-whatsapp.webp',
+        ],
+        subcategory: 'Branding',
+        subcategory_en: 'Branding',
+      },
+      {
+        id: 11,
+        title: 'Post de Natal — Queridas Compras',
+        title_en: 'Christmas Post — Queridas Compras',
+        description:
+          'Arte de Natal do Queridas Compras para feed e story: vela, pinheiro e presentes em textura de papel recortado sobre o vermelho da marca, com letreiro em pincel',
+        description_en:
+          'Queridas Compras Christmas artwork for feed and story: a candle, a pine tree and gifts in a cut-paper texture over the brand red, with brush lettering',
+        image: '/images/projects/design/NatalQueridasCompras/feliz-natal-capa.webp',
+        gallery: [
+          '/images/projects/design/NatalQueridasCompras/feliz-natal-feed.webp',
+          '/images/projects/design/NatalQueridasCompras/feliz-natal-story.webp',
+        ],
+        subcategory: 'Mídia Social',
+        subcategory_en: 'Social Media',
+      },
     ],
   },
   {
@@ -514,6 +567,19 @@ export const projects: Project[] = [
     bannerImage: '/images/covers/blender-3d.jpeg',
     showInHero: true,
     items: [
+      {
+        id: 4,
+        title: 'Farisco — Comercial 3D',
+        title_en: 'Farisco — 3D Commercial',
+        description:
+          'Comercial vertical do Farisco, o assistente de compras do Queridas Compras: o cachorro da marca segue uma bolinha vermelha entre produtos flutuantes até encontrar a oferta. Cenas em Blender e títulos em EffectCraft',
+        description_en:
+          'Vertical commercial for Farisco, the Queridas Compras shopping assistant: the brand’s dog follows a red ball through floating products until it finds the deal. Scenes in Blender and titles in EffectCraft',
+        image: '/images/projects/3d/farisco.webp',
+        poster: '/videos/posters/farisco.webp',
+        videoUrl: '/videos/projects/farisco.webm',
+        subcategory: 'Blender',
+      },
       {
         id: 1,
         title: 'Ferrari Comercial Trailer',

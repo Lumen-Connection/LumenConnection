@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/_next/', '/vice', '/vice-player/', '/vcsky/', '/vcbr/'],
+        disallow: ['/api/', '/_next/'],
       },
     ],
     sitemap: `${SITE.url}/sitemap.xml`,

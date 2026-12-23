@@ -73,10 +73,10 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Só páginas HTML: fora API, assets do Next, o jogo estático e
+      // Só páginas HTML: fora API, assets do Next e
       // qualquer arquivo com extensão (imagens, sw.js, manifest...).
       source:
-        '/((?!api|_next/static|_next/image|vice-player|.*\\.[a-zA-Z0-9]+$).*)',
+        '/((?!api|_next/static|_next/image|.*\\.[a-zA-Z0-9]+$).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

@@ -44,7 +44,7 @@ const DEFAULT_BANNER = '/videos/banners/video-banner.webm'
 
 /**
  * Na aba "Todos" de um serviço, uma subcategoria com muitos itens (ex.: os
- * Shorts do Next Station) mostra só os primeiros e um card "ver todos" que
+ * peças de Branding) mostra só os primeiros e um card "ver todos" que
  * abre o filtro dela, para não lotar a grade.
  */
 const ALL_VIEW_GROUP_LIMIT = 2

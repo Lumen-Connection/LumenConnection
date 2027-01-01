@@ -10,12 +10,12 @@ import { useLocale } from '@/lib/i18n/LocaleContext'
 const COPY = {
   pt: {
     title: 'Use os apps que a gente faz.',
-    body: 'Volumen, Lumen Sync e Lumen Chat: gratuitos e de código aberto, para Windows, Linux e Android.',
+    body: 'Volumen, Lumen Sync, Lumen Chat e Zum: gratuitos e de código aberto, para Windows, Linux e Android.',
     cta: 'Baixar os apps',
   },
   en: {
     title: 'Use the apps we make.',
-    body: 'Volumen, Lumen Sync and Lumen Chat: free and open source, for Windows, Linux and Android.',
+    body: 'Volumen, Lumen Sync, Lumen Chat and Zum: free and open source, for Windows, Linux and Android.',
     cta: 'Download the apps',
   },
 } as const

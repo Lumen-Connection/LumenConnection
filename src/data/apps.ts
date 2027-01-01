@@ -140,6 +140,35 @@ export const lumenApps: LumenApp[] = [
     builds: [{ platform: 'windows', repo: 'lumenchat', assets: WINDOWS }],
   },
   {
+    slug: 'zum',
+    name: 'Zum',
+    icon: '/images/apps/zum.svg',
+    description: {
+      pt: 'Leia HQ, mangá e livro no celular sem precisar dar zoom. Um quadro por vez, com a letra grande.',
+      en: 'Read comics, manga and books on your phone without zooming. One panel at a time, in large type.',
+    },
+    features: {
+      pt: [
+        'Divide a página em quadros e mostra cada um na tela inteira',
+        'Amplia o balão que você tocar e traduz do inglês sem internet',
+        'Acha sozinho os CBZ, CBR, PDF e EPUB do celular e junta os volumes da mesma série',
+        'Não pede conta e não envia seus arquivos',
+      ],
+      en: [
+        'Splits the page into panels and shows each one full screen',
+        'Enlarges the speech bubble you tap and translates English into Portuguese offline',
+        'Finds the CBZ, CBR, PDF and EPUB files on your phone and groups volumes of the same series',
+        'Asks for no account and never sends your files',
+      ],
+    },
+    requirements: {
+      pt: 'Android 8 ou mais recente. Para traduzir, prefira um celular com mais de 4 GB de memória.',
+      en: 'Android 8 or later. To translate, prefer a phone with more than 4 GB of memory.',
+    },
+    license: 'AGPL-3.0',
+    builds: [{ platform: 'android', repo: 'zum', assets: ANDROID }],
+  },
+  {
     slug: 'orbit',
     name: 'Orbit',
     icon: '/images/apps/orbit.webp',

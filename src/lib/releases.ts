@@ -109,7 +109,7 @@ async function fetchRelease(repo: string): Promise<GithubRelease | null> {
     const res = await fetch(`${API_URL}/${repo}/releases?per_page=5`, {
       headers,
       signal: AbortSignal.timeout(5000),
-      // 10 min: uma release nova aparece logo. São 5 repositórios, ou 30 consultas
+      // 10 min: uma release nova aparece logo. São 6 repositórios, ou 36 consultas
       // por hora, dentro das 60 que a API permite sem GITHUB_TOKEN.
       next: { revalidate: 600 },
     })
